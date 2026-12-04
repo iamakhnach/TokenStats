@@ -14,6 +14,8 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     private let yearSmoke: URL?
     private var smokeWindowLoaded = false
     private let compact = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let compactPopover = NSPopover()
+    private let compactPanel = CompactPanel()
     private lazy var updates = UpdateController(defaults: model.defaults) { [weak self] in self?.tr($0, $1) ?? $1 }
     private lazy var localAlerts = LocalAlerts(model: model) { [weak self] in self?.tr($0, $1) ?? $1 }
     private var dashboard: Dashboard?
@@ -39,6 +41,10 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         applyTheme()
         model.onChange = { [weak self] in self?.changed() }
         makeMainMenu()
+        compactPopover.behavior = .transient
+        compactPopover.animates = !smoke
+        compact.button?.target = self
+        compact.button?.action = #selector(toggleCompactPanel)
         refreshMenu()
         model.startWatching()
         model.scheduleUpdates()
@@ -53,7 +59,24 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         if backgroundSmoke {
             print("TokenStats background menu ready")
             fflush(stdout)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in self?.finishSmoke(true) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+                guard let self, let anchor = self.compact.button else { return }
+                self.toggleCompactPanel()
+                let shown = self.compactPopover.isShown && self.compactPopover.positioningRect.equalTo(anchor.bounds)
+                    && self.compactPanel.view.window != nil
+                if shown, let output = ProcessInfo.processInfo.environment["TOKENSTATS_PANEL_SCREENSHOT"] {
+                    let panel = self.compactPanel.view
+                    panel.layoutSubtreeIfNeeded()
+                    if let bitmap = panel.bitmapImageRepForCachingDisplay(in: panel.bounds) {
+                        panel.effectiveAppearance.performAsCurrentDrawingAppearance {
+                            panel.cacheDisplay(in: panel.bounds, to: bitmap)
+                        }
+                        try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: output))
+                    }
+                }
+                self.toggleCompactPanel()
+                self.finishSmoke(shown && !self.compactPopover.isShown)
+            }
         } else if smoke || CommandLine.arguments.contains("--show") { openDashboard() }
     }
 
@@ -90,12 +113,6 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         item.representedObject = value
         item.state = selected ? .on : .off
         return item
-    }
-
-    private func label(_ value: String, menu: NSMenu) {
-        let row = NSMenuItem(title: value, action: nil, keyEquivalent: "")
-        row.isEnabled = false
-        menu.addItem(row)
     }
 
     private func changed() {
@@ -162,36 +179,6 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refreshMenu() {
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        label(tr("Токены сегодня: ", "Tokens today: ") + number(model.today.tokens), menu: menu)
-        label(tr("События сегодня: ", "Events today: ") + number(model.today.events), menu: menu)
-        label(tr("Известный эквивалент API сегодня: ", "Known API equivalent today: ") + money(compactAPICost()), menu: menu)
-        for plan in compactFinance?.activeSubscriptions ?? [] {
-            let ratio = percentage(plan.coverageRatio?.value)
-            label(plan.service + " · " + tr("эквивалент за период ", "period equivalent ")
-                  + money(plan.equivalent.knownSubtotal) + " · " + tr("окупаемость ", "break-even ") + ratio, menu: menu)
-            if let difference = plan.difference {
-                label((difference.amount.value >= 0 ? tr("Экономия ", "Savings ") : tr("Переплата ", "Extra cost "))
-                      + money(Money(abs(difference.amount.value), currency: difference.currency)), menu: menu)
-            }
-        }
-        label(scanMessage(), menu: menu)
-        label(priceMessage(), menu: menu)
-        label("TokenStats " + AppUpdates.version, menu: menu)
-        if updates.hasUpdate {
-            menu.addItem(item(tr("Доступно обновление…", "Update available…"), #selector(showAppUpdate)))
-        }
-        menu.addItem(.separator())
-        menu.addItem(item(tr("Открыть TokenStats", "Open TokenStats"), #selector(openDashboard)))
-        menu.addItem(item(tr("Импортировать сейчас", "Import now"), #selector(scan)))
-        menu.addItem(item(tr("Обновить модели и цены", "Refresh models and prices"), #selector(refreshPrices)))
-        menu.addItem(.separator())
-        let preferences = NSMenuItem(title: tr("Настройки", "Settings"), action: nil, keyEquivalent: "")
-        preferences.submenu = preferencesMenu()
-        menu.addItem(preferences)
-        menu.addItem(item(tr("Выйти", "Quit"), #selector(quit)))
-        compact.menu = menu
         let image = NSImage(systemSymbolName: "chart.bar.xaxis", accessibilityDescription: "TokenStats")
         image?.isTemplate = true
         compact.button?.image = image
@@ -202,6 +189,69 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         compact.button?.setAccessibilityLabel(tr("Открыть меню TokenStats", "Open TokenStats menu"))
         compact.button?.toolTip = tr("Открыть меню TokenStats", "Open TokenStats menu")
         dashboard?.updateStatus(scanMessage() + " · " + priceMessage())
+        if compactPopover.isShown { populateCompactPanel() }
+    }
+
+    private func populateCompactPanel() {
+        let plans = (compactFinance?.activeSubscriptions ?? []).map { plan in
+            let summary = tr("API за цикл ", "API this cycle ") + money(plan.equivalent.knownSubtotal)
+                + " · " + tr("Окупаемость ", "Break-even ") + percentage(plan.coverageRatio?.value)
+            let difference = plan.difference.map {
+                ($0.amount.value >= 0 ? tr("Экономия ", "Savings ") : tr("Переплата ", "Extra cost "))
+                    + money(Money(abs($0.amount.value), currency: $0.currency))
+            }
+            return (name: plan.service, summary: summary, difference: difference)
+        }
+        let status: (String, NSColor)
+        switch model.scanStatus {
+        case "ready": status = ("checkmark.circle.fill", .systemGreen)
+        case "scanning": status = ("arrow.triangle.2.circlepath", .systemBlue)
+        case "sourceError", "watchError", "databaseError": status = ("exclamationmark.triangle.fill", .systemOrange)
+        default: status = ("clock", .secondaryLabelColor)
+        }
+        let coverage = compactFinance.flatMap { report in
+            report.apiEstimateMissingEvents > 0 ? tr("Оценка частичная", "Partial estimate") : nil
+        }
+        compactPanel.update(
+            today: tr("Сегодня", "Today"), tokenTitle: tr("Токены", "Tokens"), tokens: number(model.today.tokens),
+            eventLabel: tr("События ", "Events ") + number(model.today.events),
+            api: money(compactAPICost()), apiLabel: tr("Оценка по API", "API estimate"), coverage: coverage,
+            plans: plans, status: scanMessage(), statusIcon: status.0, statusColor: status.1, catalog: priceMessage(),
+            updateTitle: updates.hasUpdate ? tr("Доступно обновление…", "Update available…") : nil,
+            openTitle: tr("Открыть TokenStats", "Open TokenStats"), importTitle: tr("Импортировать", "Import now"),
+            pricesTitle: tr("Обновить тарифы", "Refresh prices"),
+            settingsTitle: tr("Настройки", "Settings"), quitTitle: tr("Выйти", "Quit"),
+            target: self, open: #selector(openFromCompactPanel), scan: #selector(scan),
+            refresh: #selector(refreshPrices), settings: #selector(compactSettings(_:)),
+            quit: #selector(quit), update: #selector(updateFromCompactPanel)
+        )
+        if compactPopover.contentViewController !== compactPanel {
+            compactPopover.contentViewController = compactPanel
+        }
+        compactPopover.contentSize = compactPanel.preferredContentSize
+    }
+
+    @objc private func toggleCompactPanel() {
+        if compactPopover.isShown {
+            compactPopover.performClose(nil)
+        } else if let button = compact.button {
+            populateCompactPanel()
+            compactPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        }
+    }
+
+    @objc private func openFromCompactPanel() {
+        compactPopover.performClose(nil)
+        openDashboard()
+    }
+
+    @objc private func updateFromCompactPanel() {
+        compactPopover.performClose(nil)
+        showAppUpdate()
+    }
+
+    @objc private func compactSettings(_ sender: NSButton) {
+        preferencesMenu().popUp(positioning: nil, at: NSPoint(x: sender.bounds.minX, y: sender.bounds.minY), in: sender)
     }
 
     private func preferencesMenu() -> NSMenu {
