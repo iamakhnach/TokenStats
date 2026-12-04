@@ -270,10 +270,10 @@ final class AppModel: @unchecked Sendable {
         }
     }
 
-    func history(range: UsageRange, page: Int, search: String,
+    func history(range: UsageRange, page: Int, search: String, filter: HistoryFilter = HistoryFilter(),
                  completion: @escaping (Result<(events: [UsageEvent], hasNext: Bool), Error>) -> Void) {
         queue.async { [self] in
-            let rows = Result { try localStore().historyPage(from: range.from, until: range.until, offset: page * 500, search: search) }
+            let rows = Result { try localStore().historyPage(from: range.from, until: range.until, offset: page * 500, search: search, filter: filter) }
             DispatchQueue.main.async { completion(rows) }
         }
     }

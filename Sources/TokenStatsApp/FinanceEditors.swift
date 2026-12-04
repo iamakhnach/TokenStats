@@ -194,6 +194,64 @@ final class FinanceEditors {
         }
     }
 
+    func calculator(_ prices: [ModelPrice], engine: PriceCalculator) {
+        let keys = Array(Set(prices.map { $0.provider + "/" + $0.model })).sorted()
+        let models = NSComboBox()
+        models.addItems(withObjectValues: keys)
+        models.completes = true
+        models.widthAnchor.constraint(greaterThanOrEqualToConstant: 240).isActive = true
+        models.stringValue = keys.first ?? ""
+        let at = picker(Date())
+        let labels = [
+            tr("Вход без кэша", "Uncached input"), tr("Выход с рассуждениями", "Output including reasoning"),
+            tr("Чтение кэша", "Cache read"), tr("Запись кэша без TTL", "Cache write without TTL"),
+            tr("Запись кэша на 5 минут", "Cache write for 5 minutes"), tr("Запись кэша на час", "Cache write for 1 hour"),
+            tr("Веб-поиск", "Web searches"), tr("Загрузка веб-страниц", "Web fetches")
+        ]
+        let counts = labels.map { _ in field("0") }
+        var controls: [(String, NSView)] = [(tr("Провайдер / модель", "Provider / model"), models),
+                                           (tr("Дата тарифа", "Tariff date"), at)]
+        controls += zip(labels, counts).map { ($0.0, $0.1) }
+        form(tr("Калькулятор тарифа API", "API tariff calculator"), controls) { [self] in
+            let name = models.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).split(separator: "/", maxSplits: 1)
+            let values = counts.compactMap { Int64(text($0)) }
+            guard name.count == 2, values.count == 8,
+                  values.allSatisfy({ (0...1_000_000_000_000).contains($0) }),
+                  values[3] == 0 || (values[4] == 0 && values[5] == 0) else { return false }
+            let time = milliseconds(at.dateValue)
+            let event = UsageEvent(key: UsageKey(source: "calculator", sessionID: "preview", recordID: "estimate"),
+                                   timestampMilliseconds: time, provider: String(name[0]), model: String(name[1]),
+                                   quality: .estimated,
+                                   tokens: TokenCounts(uncachedInput: values[0], cacheRead: values[2],
+                                       cacheWrite: values[3] + values[4] + values[5], output: values[1],
+                                       cacheWrite5m: values[3] == 0 ? values[4] : nil,
+                                       cacheWrite1h: values[3] == 0 ? values[5] : nil,
+                                       webSearch: values[6], webFetch: values[7]))
+            let estimate = engine.estimate(event)
+            let names: [BillingUnit: String] = [.input: labels[0], .output: labels[1], .cacheRead: labels[2],
+                .cacheWrite: labels[3], .cacheWrite5m: labels[4], .cacheWrite1h: labels[5],
+                .webSearch: labels[6], .webFetch: labels[7]]
+            func precise(_ amount: Money) -> String {
+                amount.amount.value.formatted(.number.precision(.fractionLength(2...12))) + " " + amount.currency
+            }
+            var lines = estimate.lines.map { (names[$0.unit] ?? $0.unit.rawValue) + " · " + precise($0.charge) }
+            if !estimate.missing.isEmpty {
+                lines.append(tr("Неполный расчёт: ", "Incomplete estimate: ") + estimate.missing.joined(separator: ", "))
+            }
+            if let savings = estimate.cacheSavings {
+                lines.append(tr("Разница из-за кэша: ", "Cache savings or surcharge: ") + precise(savings))
+            }
+            DispatchQueue.main.async {
+                let result = NSAlert()
+                result.messageText = estimate.total.map { self.tr("Итого: ", "Total: ") + precise($0) }
+                    ?? self.tr("Доступная часть: ", "Known subtotal: ") + (estimate.knownSubtotal.map(precise) ?? "—")
+                result.informativeText = lines.joined(separator: "\n")
+                result.beginSheetModal(for: self.window)
+            }
+            return true
+        }
+    }
+
     func tariff(_ existing: ModelPrice? = nil) {
         let provider = field(existing?.provider ?? "")
         let name = field(existing?.model ?? "")

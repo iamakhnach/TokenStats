@@ -148,14 +148,19 @@ public final class UsageStore {
         }
     }
 
-    public func historyPage(from: Int64, until: Int64, offset: Int = 0, search: String = "") throws
+    public func historyPage(from: Int64, until: Int64, offset: Int = 0, search: String = "",
+                            filter: HistoryFilter = HistoryFilter()) throws
         -> (events: [UsageEvent], hasNext: Bool) {
         let terms = search.split(whereSeparator: \.isWhitespace).prefix(12)
         let fields = """
             lower(source || ' ' || coalesce(provider,'') || ' ' || coalesce(model,'') || ' ' ||
             coalesce(project,'') || ' ' || session_id || ' ' || funding || ' ' || record_id)
             """
-        let filters = String(repeating: " AND instr(\(fields), ?) > 0", count: terms.count)
+        let structured = filter.columns
+        let textClause = String(repeating: " AND instr(\(fields), ?) > 0", count: terms.count)
+        let exactClause = structured.map { " AND \($0.0) = ?" }.joined()
+        let categoryClause = filter.category.map { " AND \($0.column) > 0" } ?? ""
+        let filters = textClause + exactClause + categoryClause
         return try statement("""
             SELECT \(Self.eventColumns) FROM usage_event
             WHERE timestamp_ms >= ? AND timestamp_ms < ?\(filters)
@@ -166,7 +171,10 @@ public final class UsageStore {
             for (index, term) in terms.enumerated() {
                 try query.bind(String(term).lowercased(), at: Int32(index + 3))
             }
-            try query.bind(Int64(max(0, offset)), at: Int32(terms.count + 3))
+            for (index, item) in structured.enumerated() {
+                try query.bind(item.1, at: Int32(terms.count + index + 3))
+            }
+            try query.bind(Int64(max(0, offset)), at: Int32(terms.count + structured.count + 3))
             var events: [UsageEvent] = []
             while try query.next() { events.append(try decodeEvent(query)) }
             let hasNext = events.count > 500

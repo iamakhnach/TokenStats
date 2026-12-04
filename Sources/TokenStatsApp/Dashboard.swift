@@ -61,6 +61,8 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
     private var filtered: [[String]] = []
     private var visibleIndices: [Int] = []
     private let inspect = NSButton()
+    private let filterButton = NSButton()
+    private var historyFilter = HistoryFilter()
     private let comparison = NSButton()
     private let grouping = NSPopUpButton()
     private var overviewRows: [(key: String, value: CostSummary)] = []
@@ -171,7 +173,10 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         ])
         grouping.target = self
         grouping.action = #selector(changeGrouping)
-        let filters = NSStackView(views: [search, inspect, comparison, grouping])
+        filterButton.title = localized("Фильтры…", "Filters…")
+        filterButton.target = self
+        filterButton.action = #selector(editHistoryFilter)
+        let filters = NSStackView(views: [search, inspect, comparison, grouping, filterButton])
         filters.spacing = 10
         layout.addArrangedSubview(filters)
         pages.spacing = 8
@@ -250,7 +255,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             case .success(let value):
                 data = value
                 status.stringValue = settledStatus.isEmpty ? localized("Данные загружены", "Data loaded") : settledStatus
-                if tabs.selectedSegment == 1, page != 0 || !search.stringValue.isEmpty { loadHistory() }
+                if tabs.selectedSegment == 1, page != 0 || !search.stringValue.isEmpty || historyFilter != HistoryFilter() { loadHistory() }
                 render()
                 onLoaded?(true)
             case .failure:
@@ -275,6 +280,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         resetHistory()
         table.sortDescriptors = []
         render()
+        if tabs.selectedSegment == 1, historyFilter != HistoryFilter() { loadHistory() }
     }
 
     @objc private func compareChanged() { reload() }
@@ -341,6 +347,59 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(230), execute: work)
     }
 
+    @objc private func editHistoryFilter() {
+        guard let window else { return }
+        let fields = [historyFilter.source, historyFilter.provider, historyFilter.model,
+                      historyFilter.project, historyFilter.session].map { value -> NSTextField in
+            let field = NSTextField(string: value)
+            field.widthAnchor.constraint(greaterThanOrEqualToConstant: 210).isActive = true
+            return field
+        }
+        let labels = [localized("Инструмент", "Tool"), localized("Провайдер", "Provider"),
+                      localized("Модель", "Model"), localized("Проект", "Project path"),
+                      localized("Сессия", "Session ID")]
+        let funding: [Funding?] = [nil, .subscription, .api, .free, .unknown]
+        let payment = NSPopUpButton()
+        payment.addItems(withTitles: funding.map { $0.map(localizedFunding) ?? localized("Любой", "Any") })
+        payment.selectItem(at: funding.firstIndex(of: historyFilter.funding) ?? 0)
+        let categories: [HistoryFilter.TokenCategory?] = [nil, .input, .reportedInput, .output, .cacheRead, .cacheWrite, .reasoning]
+        let tokens = NSPopUpButton()
+        tokens.addItems(withTitles: [localized("Любые", "Any"), localized("Обычный вход", "Uncached input"),
+            localized("Вход по журналу", "Reported input"), localized("Выход", "Output"),
+            localized("Чтение кэша", "Cache read"), localized("Запись кэша", "Cache write"),
+            localized("Рассуждения", "Reasoning")])
+        tokens.selectItem(at: categories.firstIndex(of: historyFilter.category) ?? 0)
+        var controls: [[NSView]] = zip(labels, fields).map { [NSTextField(labelWithString: $0.0), $0.1] }
+        controls.append([NSTextField(labelWithString: localized("Оплата", "Funding")), payment])
+        controls.append([NSTextField(labelWithString: localized("Есть токены", "Has tokens")), tokens])
+        let grid = NSGridView(views: controls)
+        grid.rowSpacing = 8
+        grid.columnSpacing = 12
+        grid.frame.size = grid.fittingSize
+        let dialog = NSAlert()
+        dialog.messageText = localized("Фильтры истории", "History filters")
+        dialog.informativeText = localized("Текстовые поля требуют точного совпадения. Пустое поле пропускает условие.",
+                                           "Text fields match exact values. Leave a field blank to omit it.")
+        dialog.accessoryView = grid
+        dialog.addButton(withTitle: localized("Применить", "Apply"))
+        dialog.addButton(withTitle: localized("Сбросить", "Reset"))
+        dialog.addButton(withTitle: localized("Отмена", "Cancel"))
+        dialog.beginSheetModal(for: window) { [weak self] answer in
+            guard let self, answer != .alertThirdButtonReturn else { return }
+            var filter = HistoryFilter()
+            if answer == .alertFirstButtonReturn {
+                let values = fields.map { $0.stringValue.trimmingCharacters(in: .whitespacesAndNewlines) }
+                filter.source = values[0]; filter.provider = values[1]; filter.model = values[2]
+                filter.project = values[3]; filter.session = values[4]
+                filter.funding = funding[max(0, payment.indexOfSelectedItem)]
+                filter.category = categories[max(0, tokens.indexOfSelectedItem)]
+            }
+            self.historyFilter = filter
+            self.resetHistory()
+            self.loadHistory()
+        }
+    }
+
     private func resetHistory() {
         historyRevision += 1
         historyDebounce?.cancel()
@@ -366,7 +425,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let request = historyRevision
         pageBack.isEnabled = false
         pageNext.isEnabled = false
-        model.history(range: range, page: page, search: search.stringValue) { [weak self] result in
+        model.history(range: range, page: page, search: search.stringValue, filter: historyFilter) { [weak self] result in
             guard let self, self.historyRevision == request, self.tabs.selectedSegment == 1 else { return }
             if case let .success(value) = result {
                 self.visibleHistory = value.events
@@ -388,6 +447,10 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         chart.update(report: sum, label: localized("Накопленный известный эквивалент API", "Cumulative known API equivalent"),
                      feeLabel: localized("Активные подписки", "Active subscriptions"))
         grouping.isHidden = tabs.selectedSegment != 0
+        filterButton.isHidden = tabs.selectedSegment != 1
+        comparison.isHidden = tabs.selectedSegment != 0
+        filterButton.title = historyFilter == HistoryFilter() ? localized("Фильтры…", "Filters…")
+            : localized("Фильтры включены…", "Filters active…")
         pages.isHidden = tabs.selectedSegment != 1
         pageBack.isEnabled = page > 0
         pageNext.isEnabled = historyHasNext ?? data?.hasMoreEvents ?? false
@@ -587,7 +650,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
     }
 
     func verifyEditorSheets(_ completion: @escaping (Bool) -> Void) {
-        let forms: [() -> Void] = [addSubscription, addTariff, addRate, changeCurrency]
+        let forms: [() -> Void] = [addSubscription, addTariff, addRate, changeCurrency, calculateTariff, editHistoryFilter]
         func step(_ index: Int) {
             guard forms.indices.contains(index) else { completion(true); return }
             forms[index]()
@@ -601,6 +664,11 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             }
         }
         step(0)
+    }
+
+    func calculateTariff() {
+        guard let data else { return }
+        editors()?.calculator(data.history, engine: data.calculator)
     }
 
     func addSubscription() { editors()?.subscription(currency: data?.currency ?? "USD") }

@@ -1,6 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 import ServiceManagement
+import UserNotifications
 import Darwin
 import TokenStatsCore
 
@@ -100,6 +101,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     private func changed() {
         refreshMenu()
         if !smoke { localAlerts.changed() }
+        if model.scanStatus == "ready" || model.scanStatus == "sourceError" { updateCompactFinance() }
         if liveSmoke, model.priceStatus == "priceError" { finishSmoke(false) }
         if liveSmoke, smokeWindowLoaded, model.priceStatus == "updated" { finishSmoke(true) }
         guard dashboard != nil, model.scanStatus != "scanning", uiRefresh == nil else { return }
@@ -138,11 +140,45 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private var compactFinance: FinanceReport?
+    private var lastCompactFinance = Date.distantPast
+    private var computingCompactFinance = false
+
+    private func updateCompactFinance() {
+        guard !smoke, !computingCompactFinance,
+              Date().timeIntervalSince(lastCompactFinance) >= 60 else { return }
+        lastCompactFinance = Date()
+        computingCompactFinance = true
+        model.notificationReport { [weak self] report in
+            guard let self else { return }
+            self.computingCompactFinance = false
+            self.compactFinance = report
+            self.refreshMenu()
+        }
+    }
+
+    private func compactAPICost() -> Money? {
+        guard let report = compactFinance else { return nil }
+        let amounts = report.bySource.values.compactMap { $0.knownSubtotal?.amount.value }
+        guard !amounts.isEmpty else { return nil }
+        return Money(amounts.reduce(0, +), currency: report.currency)
+    }
+
     private func refreshMenu() {
         let menu = NSMenu()
         menu.autoenablesItems = false
         label(tr("Токены сегодня: ", "Tokens today: ") + number(model.today.tokens), menu: menu)
         label(tr("События сегодня: ", "Events today: ") + number(model.today.events), menu: menu)
+        label(tr("Известный эквивалент API сегодня: ", "Known API equivalent today: ") + money(compactAPICost()), menu: menu)
+        for plan in compactFinance?.activeSubscriptions ?? [] {
+            let ratio = plan.coverageRatio.map { $0.value.formatted(.percent.precision(.fractionLength(0...1))) } ?? "—"
+            label(plan.service + " · " + tr("эквивалент за период ", "period equivalent ")
+                  + money(plan.equivalent.knownSubtotal) + " · " + tr("окупаемость ", "break-even ") + ratio, menu: menu)
+            if let difference = plan.difference {
+                label((difference.amount.value >= 0 ? tr("Экономия ", "Savings ") : tr("Переплата ", "Extra cost "))
+                      + money(Money(abs(difference.amount.value), currency: difference.currency)), menu: menu)
+            }
+        }
         label(scanMessage(), menu: menu)
         label(priceMessage(), menu: menu)
         label("TokenStats " + AppUpdates.version, menu: menu)
@@ -164,7 +200,8 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         compact.button?.image = image
         let metric = model.defaults.string(forKey: AppModel.menuKey)
         compact.button?.title = metric == "tokens" ? " " + number(model.today.tokens)
-            : metric == "events" ? " " + number(model.today.events) : ""
+            : metric == "events" ? " " + number(model.today.events)
+            : metric == "api" ? " " + money(compactAPICost()) : ""
         compact.button?.toolTip = "TokenStats · " + scanMessage()
         dashboard?.updateStatus(scanMessage() + " · " + priceMessage())
     }
@@ -178,6 +215,9 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
                               #selector(toggleNotifications), selected: localAlerts.enabled))
             menu.addItem(item(tr("Дневной порог API…", "Daily API threshold…"), #selector(setAlertThreshold)))
         }
+        if Bundle.main.bundleURL.pathExtension == "app" {
+            menu.addItem(item(tr("Пробное уведомление…", "Send test notification…"), #selector(testNotification)))
+        }
         menu.addItem(item(tr("Проверить обновления приложения", "Check for app updates"), #selector(checkAppUpdate)))
         menu.addItem(item(tr("Настройки обновлений приложения…", "App update settings…"), #selector(updateSettings)))
         let groups: [(String, String, Selector, [(String, String)])] = [
@@ -186,7 +226,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
             (tr("Язык", "Language"), AppModel.languageKey, #selector(setLanguage),
              [(tr("Системный", "System"), "system"), ("Русский", "ru"), ("English", "en")]),
             (tr("Строка меню", "Menu bar"), AppModel.menuKey, #selector(setMetric),
-             [(tr("Значок", "Icon"), "icon"), (tr("Токены", "Tokens"), "tokens"), (tr("События", "Events"), "events")])
+             [(tr("Значок", "Icon"), "icon"), (tr("Токены", "Tokens"), "tokens"), (tr("События", "Events"), "events"), (tr("Эквивалент API сегодня", "API equivalent today"), "api")])
         ]
         for (title, key, action, values) in groups {
             let group = NSMenuItem(title: title, action: nil, keyEquivalent: "")
@@ -256,7 +296,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     private func finishSmoke(_ success: Bool) {
         if success {
             if backgroundSmoke { print("TokenStats background menu check passed") }
-            else if editorsSmoke { print("TokenStats subscription, tariff, exchange rate and currency sheets opened") }
+            else if editorsSmoke { print("TokenStats finance editors, tariff calculator and history filters opened") }
             else if yearSmoke != nil { print("TokenStats year range and history paging passed") }
             else {
                 print(liveSmoke ? "TokenStats window, menu and live automatic catalog refresh passed"
@@ -284,6 +324,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(item(tr("Обновить модели и цены", "Refresh models and prices"), #selector(refreshPrices)))
         menu.addItem(item(tr("Добавить подписку…", "Add subscription…"), #selector(addSubscription)))
         menu.addItem(item(tr("Добавить тариф…", "Add tariff…"), #selector(addTariff)))
+        menu.addItem(item(tr("Калькулятор тарифа…", "Tariff calculator…"), #selector(calculateTariff)))
         menu.addItem(item(tr("Добавить курс…", "Add exchange rate…"), #selector(addRate)))
         menu.addItem(item(tr("Валюта отчёта…", "Reporting currency…"), #selector(changeCurrency)))
         menu.addItem(.separator())
@@ -335,6 +376,24 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    @objc private func testNotification() {
+        UNUserNotificationCenter.current().getNotificationSettings { [weak self] settings in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else {
+                    self.alert(self.tr("Разрешите уведомления в настройках macOS.", "Allow notifications in macOS settings."))
+                    return
+                }
+                let content = UNMutableNotificationContent()
+                content.title = "TokenStats"
+                content.body = self.tr("Пробное уведомление", "Test notification")
+                UNUserNotificationCenter.current().add(
+                    UNNotificationRequest(identifier: "tokenstats-test-" + UUID().uuidString, content: content, trigger: nil)
+                )
+            }
+        }
+    }
+
     @objc private func toggleNotifications() {
         localAlerts.toggle { [weak self] success in
             guard let self else { return }
@@ -377,6 +436,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func addSubscription() { dashboard?.addSubscription() }
+    @objc private func calculateTariff() { dashboard?.calculateTariff() }
     @objc private func addTariff() { dashboard?.addTariff() }
     @objc private func addRate() { dashboard?.addRate() }
     @objc private func changeCurrency() { dashboard?.changeCurrency() }
@@ -586,6 +646,26 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
 }
 
 umask(0o077)
+if CommandLine.arguments.contains("--smoke-notification") {
+    let center = UNUserNotificationCenter.current()
+    center.getNotificationSettings { settings in
+        if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
+            let notice = UNMutableNotificationContent()
+            notice.title = "TokenStats"
+            notice.body = "Пробное уведомление"
+            center.add(UNNotificationRequest(identifier: "tokenstats-qa-" + UUID().uuidString,
+                                             content: notice, trigger: nil)) { error in
+                print(error == nil ? "macOS accepted the local notification" : "macOS rejected the local notification")
+                exit(error == nil ? 0 : 1)
+            }
+        } else {
+            print("Notification authorization status: " + String(settings.authorizationStatus.rawValue))
+            exit(0)
+        }
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 10) { exit(1) }
+    dispatchMain()
+}
 if CommandLine.arguments.contains("--smoke-github-update") {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent("TokenStats-release-check-" + UUID().uuidString)
     do {

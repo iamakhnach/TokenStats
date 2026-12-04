@@ -11,7 +11,8 @@ struct UsageStoreChecks {
         try checks.testSQLiteBackup()
         try checks.testModelsFeedPreservesVersionsAndSpecialRates()
         try checks.testRetentionPreventsRestoringExpiredEventsOnReplay()
-        print("6 storage and catalog checks passed")
+        try checks.testStructuredHistoryFilter()
+        print("7 storage and catalog checks passed")
     }
 
     func testFixtureRoundTripsAcrossStoreReopen() throws {
@@ -152,6 +153,25 @@ struct UsageStoreChecks {
             try store.apply([fixture], source: source, streamID: "test", expected: first, next: second)
             try equal(store.event(for: fixture.key), nil)
             try equal(store.checkpoint(source: source, streamID: "test"), second)
+        }
+    }
+
+    func testStructuredHistoryFilter() throws {
+        try withDatabase { url in
+            let store = try UsageStore(url: url)
+            let fixture = try fixtureEvent()
+            let revision = ImportCheckpoint(generation: "filter", position: 100)
+            try store.apply([fixture], source: fixture.key.source, streamID: "filter", expected: nil, next: revision)
+            var filter = HistoryFilter()
+            filter.session = fixture.key.sessionID
+            filter.model = fixture.model ?? ""
+            filter.category = .output
+            try equal(store.historyPage(from: 0, until: Int64.max, filter: filter).events, [fixture])
+            filter.category = .cacheRead
+            try equal(store.historyPage(from: 0, until: Int64.max, filter: filter).events, [])
+            filter.category = nil
+            filter.project = "unmatched"
+            try equal(store.historyPage(from: 0, until: Int64.max, filter: filter).events, [])
         }
     }
 
