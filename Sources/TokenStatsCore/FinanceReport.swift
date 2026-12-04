@@ -69,6 +69,18 @@ public struct BillingSummary: Codable, Sendable {
     }
 }
 
+public struct ServiceComparison: Codable, Sendable {
+    public let service: String
+    public let sources: [String]
+    public let payments: BillingSummary
+    public let apiEstimate: Money?
+    public let events: Int
+    public let incompleteEvents: Int
+    public let hasSharedSources: Bool
+    public let difference: Money?
+    public let ratio: DecimalValue?
+}
+
 public struct FinanceReport: Codable, Sendable {
     public let currency: String
     public let window: BillingWindow
@@ -81,6 +93,7 @@ public struct FinanceReport: Codable, Sendable {
     public let importedBillingBySource: [String: BillingSummary]
     public let attributedToMultiplePlans: Int
     public let subscriptionPayments: BillingSummary?
+    public let serviceComparisons: [ServiceComparison]?
     public var apiEstimateKnownSubtotal: Money? {
         let amounts = bySource.values.compactMap { $0.knownSubtotal?.amount.value }
         return amounts.isEmpty ? nil : Money(amounts.reduce(0, +), currency: currency)
@@ -109,6 +122,15 @@ public struct FinanceReport: Codable, Sendable {
         let active = profile.subscriptions.compactMap { plan in
             plan.period(containing: asOf).map { (plan, $0) }
         }
+        var servicesBySource: [String: Set<String>] = [:]
+        var sourcesByService: [String: Set<String>] = [:]
+        for plan in profile.subscriptions where plan.start < until && (plan.end ?? until) > from {
+            for source in plan.sources {
+                servicesBySource[source, default: []].insert(plan.service)
+                sourcesByService[plan.service, default: []].insert(source)
+            }
+        }
+        var comparisonUsage: [String: CostSummary] = [:]
         let readFrom = min(from, active.map { $0.1.start }.min() ?? from)
         var buckets: [Funding: CostSummary] = [:]
         var importedBilling: [String: BillingSummary] = [:]
@@ -154,6 +176,10 @@ public struct FinanceReport: Codable, Sendable {
             let funding: Funding = plans.count == 1 ? .subscription : event.funding
             buckets[funding, default: CostSummary()].add(contribution, in: profile.currency)
             bySource[event.key.source, default: CostSummary()].add(contribution, in: profile.currency)
+            if event.funding == .subscription || event.funding == .unknown,
+               let owners = servicesBySource[event.key.source], owners.count == 1, let service = owners.first {
+                comparisonUsage[service, default: CostSummary()].add(contribution, in: profile.currency)
+            }
             byProvider[event.provider ?? "", default: CostSummary()].add(contribution, in: profile.currency)
             let modelKey = [event.provider, event.model].compactMap { $0 }.joined(separator: "/")
             byModel[modelKey, default: CostSummary()].add(contribution, in: profile.currency)
@@ -172,6 +198,7 @@ public struct FinanceReport: Codable, Sendable {
         let converted = charges.compactMap { profile.converted($0.amount, at: $0.timestamp) }
 
         var payments = BillingSummary()
+        var paymentsByService: [String: BillingSummary] = [:]
         for plan in profile.subscriptions {
             var time = max(from, plan.start)
             let prices = plan.prices.sorted { $0.effectiveAt < $1.effectiveAt }
@@ -184,9 +211,29 @@ public struct FinanceReport: Codable, Sendable {
                         priceIndex += 1
                     }
                     payments.add(price, at: window.start, profile: profile)
+                    paymentsByService[plan.service, default: BillingSummary()].add(price, at: window.start, profile: profile)
                 }
                 time = window.end
             }
+        }
+
+        let comparisons = sourcesByService.map { service, sources in
+            let paid = paymentsByService[service] ?? BillingSummary()
+            let usage = comparisonUsage[service] ?? CostSummary()
+            let shared = sources.contains { (servicesBySource[$0]?.count ?? 0) > 1 }
+            let api = usage.knownSubtotal
+            let fee = paid.missingRates == 0 ? paid.knownSubtotal?.amount.value : nil
+            let comparable = !shared ? api?.amount.value : nil
+            let difference = comparable.flatMap { value in fee.map { Money(value - $0, currency: profile.currency) } }
+            let ratio = comparable.flatMap { value in fee.flatMap { $0 > 0 ? DecimalValue(value / $0) : nil } }
+            return ServiceComparison(service: service, sources: sources.sorted(), payments: paid,
+                                     apiEstimate: api, events: usage.events, incompleteEvents: usage.missing,
+                                     hasSharedSources: shared, difference: difference, ratio: ratio)
+        }.sorted {
+            if $0.ratio?.value != $1.ratio?.value {
+                return ($0.ratio?.value ?? -1) > ($1.ratio?.value ?? -1)
+            }
+            return $0.service < $1.service
         }
 
         let subscriptions = active.map { plan, window in
@@ -226,7 +273,7 @@ public struct FinanceReport: Codable, Sendable {
             confirmedAPIKnownSubtotal: converted.isEmpty ? nil : Money(converted.reduce(0, +), currency: profile.currency),
             confirmedAPIMissingRates: charges.count - converted.count, importedBillingBySource: importedBilling,
             attributedToMultiplePlans: shared,
-            subscriptionPayments: payments,
+            subscriptionPayments: payments, serviceComparisons: comparisons,
             activeSubscriptionKnownSubtotal: fees.isEmpty ? nil : Money(fees.reduce(0, +), currency: profile.currency),
             activeSubscriptionsMissingRates: subscriptions.count - fees.count, activeSubscriptions: subscriptions,
             bySource: bySource, byProvider: byProvider, byModel: byModel, byProject: byProject, byUTCDay: byDay,

@@ -116,6 +116,22 @@ with tempfile.TemporaryDirectory() as raw:
     assert all(plan["ambiguousEvents"] == 1 and "difference" not in plan
                for plan in overlap["activeSubscriptions"])
 
+    profile["subscriptions"] = [profile["subscriptions"][0], dict(
+        profile["subscriptions"][0], id="second", service="Another", sources=["other-tool", "api-tool"],
+        prices=[{"effectiveAt": before, "price": money("1", "EUR")}])]
+    save(root / "profile.json", profile)
+    comparison = invoke("report", db, before, timestamp("2026-02-13"), root / "profile.json", history)["serviceComparisons"]
+    assert [row["service"] for row in comparison] == ["Another", "Test"]
+    assert Decimal(comparison[0]["ratio"]) == Decimal("4.16")
+    assert Decimal(comparison[0]["difference"]["amount"]) == Decimal("3.16")
+    assert comparison[0]["events"] == 1
+    assert Decimal(comparison[1]["ratio"]) == Decimal("1.89")
+
+    profile["subscriptions"][1]["sources"].append("subscription-tool")
+    save(root / "profile.json", profile)
+    comparison = invoke("report", db, before, timestamp("2026-02-13"), root / "profile.json", history)["serviceComparisons"]
+    assert all(row["hasSharedSources"] and "ratio" not in row for row in comparison)
+
     original = history.read_bytes()
     save(root / "update.json", {"format": 1, "prices": [version(after, "17")]})
     conflict = subprocess.run([finance, "merge", history, root / "update.json"], capture_output=True)

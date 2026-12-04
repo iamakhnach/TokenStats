@@ -65,6 +65,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
     private var historyFilter = HistoryFilter()
     private let comparison = NSButton()
     private let grouping = NSPopUpButton()
+    private let subscriptionView = NSPopUpButton()
     private var overviewRows: [(key: String, value: CostSummary)] = []
     private var custom: UsageRange?
     private var lastPreset = 1
@@ -176,7 +177,12 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         filterButton.title = localized("Фильтры…", "Filters…")
         filterButton.target = self
         filterButton.action = #selector(editHistoryFilter)
-        let filters = NSStackView(views: [search, inspect, comparison, grouping, filterButton])
+        subscriptionView.addItems(withTitles: [
+            localized("Сравнение сервисов", "Compare services"), localized("Планы и платежи", "Plans and payments")
+        ])
+        subscriptionView.target = self
+        subscriptionView.action = #selector(changeGrouping)
+        let filters = NSStackView(views: [search, inspect, comparison, grouping, subscriptionView, filterButton])
         filters.spacing = 10
         layout.addArrangedSubview(filters)
         pages.spacing = 8
@@ -486,6 +492,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         chart.update(report: sum, label: localized("Оценка API по дням, накопительно", "API estimate by day, cumulative"),
                      feeLabel: localized("Платежи по подпискам за период", "Subscription payments in range"))
         grouping.isHidden = tabs.selectedSegment != 0
+        subscriptionView.isHidden = tabs.selectedSegment != 2
         filterButton.isHidden = tabs.selectedSegment != 1
         comparison.isHidden = tabs.selectedSegment != 0
         filterButton.title = historyFilter == HistoryFilter() ? localized("Фильтры…", "Filters…")
@@ -543,6 +550,25 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             }
             hint.stringValue = localized("Поиск по всему периоду. Экспорт включает все события в диапазоне.",
                                          "Search covers the full range. Exports include every event in the range.")
+        case 2 where subscriptionView.indexOfSelectedItem == 0:
+            columns = [(localized("Сервис", "Service"), 115), (localized("Подписка", "Subscription"), 110),
+                       (localized("По API", "Via API"), 125), (localized("Разница", "Difference"), 125),
+                       (localized("Окупаемость", "Break-even"), 100)]
+            rows = (sum?.serviceComparisons ?? []).map { entry in
+                let partial = entry.incompleteEvents > 0 || entry.hasSharedSources
+                let fee = money(entry.payments.knownSubtotal) + (entry.payments.missingRates > 0 ? " *" : "")
+                let api = money(entry.apiEstimate) + (entry.apiEstimate != nil && partial ? " *" : "")
+                let difference = money(entry.difference) + (entry.difference != nil && partial ? " *" : "")
+                let ratio = percentage(entry.ratio?.value) + (entry.ratio != nil && partial ? " *" : "")
+                return [entry.service, fee, api, difference, ratio]
+            }
+            if rows.isEmpty {
+                hint.stringValue = localized("За выбранные даты нет связанных подписок.",
+                                             "No linked subscriptions in the selected range.")
+            } else {
+                hint.stringValue = localized("100 % — точка окупаемости. * Частичные данные. Сравнение по связанным инструментам.",
+                                             "100% is break-even. * Partial data. Comparison uses linked tools.")
+            }
         case 2:
             columns = [(localized("Сервис", "Service"), 150), (localized("План", "Plan"), 110),
                        (localized("Платёж", "Fee"), 120), (localized("Эквивалент API", "API equivalent"), 138),
@@ -682,6 +708,16 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             self.render()
             do { try self.capture(to: folder.appendingPathComponent("overview-light.png")) }
             catch { completion(false); return }
+            if let comparisons = snapshot.finance?.serviceComparisons, !comparisons.isEmpty {
+                self.tabs.selectedSegment = 2
+                self.render()
+                guard self.rows.map({ $0.first }) == comparisons.map({ Optional($0.service) }) else {
+                    completion(false)
+                    return
+                }
+                do { try self.capture(to: folder.appendingPathComponent("subscriptions-light.png")) }
+                catch { completion(false); return }
+            }
             self.model.history(range: self.range, page: 1, search: "") { result in
                 guard case let .success(page) = result, page.events.count == 2, !page.hasNext,
                       page.events.contains(where: { $0.key.recordID == "six-months" }) else { completion(false); return }
@@ -806,6 +842,22 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
                 lines.append(localized("Нет полной оценки", "Missing full estimate") + " · " + reasons.joined(separator: ", "))
             }
             showDetails(localized("Расчёт события", "Event cost"), lines: lines)
+        case 2 where subscriptionView.indexOfSelectedItem == 0:
+            let entries = data.finance?.serviceComparisons ?? []
+            guard entries.indices.contains(index) else { return }
+            let entry = entries[index]
+            showDetails(entry.service, lines: [
+                localized("Источники", "Sources") + " · " + entry.sources.joined(separator: ", "),
+                localized("Платежи за период", "Payments in range") + " · " + money(entry.payments.knownSubtotal),
+                localized("Известный эквивалент API", "Known API equivalent") + " · " + money(entry.apiEstimate),
+                localized("Разница: API минус платежи", "Difference: API minus payments") + " · " + money(entry.difference),
+                localized("Окупаемость: API ÷ платежи", "Break-even: API ÷ payments") + " · " + percentage(entry.ratio?.value),
+                localized("События с неполной оценкой", "Events with incomplete estimates") + " · " + number(Int64(entry.incompleteEvents)),
+                localized("Платежи без цены или курса", "Payments missing a fee or rate") + " · " + number(Int64(entry.payments.missingRates)),
+                entry.hasSharedSources ? localized("Общие инструменты исключены из сравнения.", "Shared tools were excluded from comparison.") : "",
+                localized("Включены подписочные события и события с неизвестным способом оплаты.",
+                          "Includes subscription events and events with unknown funding.")
+            ].filter { !$0.isEmpty })
         case 2:
             guard data.profile.subscriptions.indices.contains(index) else { return }
             let plan = data.profile.subscriptions[index]
