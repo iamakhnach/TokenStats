@@ -134,7 +134,7 @@ public final class JSONLogImporter {
         let generationVersion: String
         switch adapter.source {
         case .claude: generationVersion = "|claude-v2"
-        case .codex: generationVersion = "|codex-v2"
+        case .codex: generationVersion = "|codex-v3"
         default: generationVersion = ""
         }
         let stream = digest(Data(url.path.utf8))
@@ -221,6 +221,11 @@ public final class JSONLogImporter {
                 if adapter.source == .claude {
                     let merged = mergeClaude(previous, with: event)
                     if merged != previous { pending[key] = merged }
+                } else if adapter.source == .codex, previous.tokens.requestInput == nil,
+                          let requestInput = event.tokens.requestInput {
+                    var enriched = previous
+                    enriched.tokens.requestInput = requestInput
+                    if enriched.tokens == event.tokens { pending[key] = enriched }
                 } else if (adapter.source == .gemini || adapter.source == .qwen), event != previous {
                     pending[key] = event
                 }

@@ -89,6 +89,13 @@ with tempfile.TemporaryDirectory() as temporary:
     assert counts("SELECT request_input FROM usage_event WHERE source='codex' ORDER BY timestamp_ms") == [
         (10,), (None,)
     ]
+    with sqlite3.connect(db) as connection:
+        connection.execute("UPDATE usage_event SET request_input=NULL WHERE source='codex'")
+        connection.execute("UPDATE checkpoint SET generation='prior-version' WHERE source='codex'")
+    scan()
+    assert counts("SELECT request_input FROM usage_event WHERE source='codex' ORDER BY timestamp_ms") == [
+        (10,), (None,)
+    ]
     archive = codex / "archive"
     archive.mkdir()
     rollout = rollout.rename(archive / rollout.name)

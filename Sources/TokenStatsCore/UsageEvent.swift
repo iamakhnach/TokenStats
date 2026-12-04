@@ -22,7 +22,7 @@ public struct TokenCounts: Codable, Equatable, Sendable {
     /// Source-reported input when it is unknown whether cache is included.
     public let reportedInput: Int64?
     /// Prompt input of a single response, verified against the cumulative delta.
-    public let requestInput: Int64?
+    public internal(set) var requestInput: Int64?
 
     public init(
         uncachedInput: Int64? = nil,
@@ -71,7 +71,7 @@ public struct UsageEvent: Codable, Equatable, Sendable {
     public let project: String?
     public let funding: Funding
     public let quality: UsageQuality
-    public let tokens: TokenCounts
+    public internal(set) var tokens: TokenCounts
     /// Amount from an imported billing item, separate from API-equivalent estimates.
     public let billingAmount: Money?
 
