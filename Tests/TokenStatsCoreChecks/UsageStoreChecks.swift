@@ -12,8 +12,9 @@ struct UsageStoreChecks {
         try checks.testModelsFeedPreservesVersionsAndSpecialRates()
         try checks.testBundledTariffsUseEventDate()
         try checks.testRetentionPreventsRestoringExpiredEventsOnReplay()
+        try checks.testSubscriptionPaymentsInRange()
         try checks.testStructuredHistoryFilter()
-        print("8 storage and catalog checks passed")
+        print("9 storage and catalog checks passed")
     }
 
     func testFixtureRoundTripsAcrossStoreReopen() throws {
@@ -175,6 +176,29 @@ struct UsageStoreChecks {
             try store.apply([fixture], source: source, streamID: "test", expected: first, next: second)
             try equal(store.event(for: fixture.key), nil)
             try equal(store.checkpoint(source: source, streamID: "test"), second)
+        }
+    }
+
+    func testSubscriptionPaymentsInRange() throws {
+        try withDatabase { url in
+            let store = try UsageStore(url: url)
+            let day: Int64 = 86_400_000
+            let plan = Subscription(
+                id: "fixture", service: "Test", plan: "Example", start: day, end: 4 * day,
+                timeZone: "UTC", periodUnit: .days, periodCount: 1, sources: ["fixture"],
+                acceptUnknownFunding: false, prices: [
+                    SubscriptionPrice(effectiveAt: day, price: Money(10, currency: "USD")),
+                    SubscriptionPrice(effectiveAt: 3 * day, price: Money(15, currency: "USD"))
+                ]
+            )
+            let profile = FinanceProfile(currency: "USD", rates: [], subscriptions: [plan], confirmedAPICharges: [])
+            let report = try FinanceReport.calculate(
+                store: store, calculator: PriceCalculator(catalog: PriceCatalog(prices: [])),
+                profile: profile, from: day + 1, until: 5 * day
+            )
+            try equal(report.subscriptionPayments?.events, 2)
+            try equal(report.subscriptionPayments?.knownSubtotal, Money(25, currency: "USD"))
+            try equal(report.activeSubscriptions.count, 0)
         }
     }
 

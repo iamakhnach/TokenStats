@@ -158,10 +158,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func compactAPICost() -> Money? {
-        guard let report = compactFinance else { return nil }
-        let amounts = report.bySource.values.compactMap { $0.knownSubtotal?.amount.value }
-        guard !amounts.isEmpty else { return nil }
-        return Money(amounts.reduce(0, +), currency: report.currency)
+        compactFinance?.apiEstimateKnownSubtotal
     }
 
     private func refreshMenu() {
@@ -202,7 +199,8 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         compact.button?.title = metric == "tokens" ? " " + number(model.today.tokens)
             : metric == "events" ? " " + number(model.today.events)
             : metric == "api" ? " " + money(compactAPICost()) : ""
-        compact.button?.toolTip = "TokenStats · " + scanMessage()
+        compact.button?.setAccessibilityLabel(tr("Открыть меню TokenStats", "Open TokenStats menu"))
+        compact.button?.toolTip = tr("Открыть меню TokenStats", "Open TokenStats menu")
         dashboard?.updateStatus(scanMessage() + " · " + priceMessage())
     }
 

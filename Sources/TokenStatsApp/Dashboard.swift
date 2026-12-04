@@ -223,7 +223,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         render()
     }
 
-    private func metric(_ label: String, _ amount: String) -> NSView {
+    private func metric(_ label: String, _ amount: String, note: String? = nil) -> NSView {
         let title = NSTextField(labelWithString: label)
         title.textColor = .secondaryLabelColor
         title.lineBreakMode = .byTruncatingTail
@@ -235,6 +235,15 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         value.font = .monospacedDigitSystemFont(ofSize: 21, weight: .medium)
         let group = NSStackView(views: [title, value])
+        if let note {
+            let caption = NSTextField(labelWithString: note)
+            caption.font = .systemFont(ofSize: 11)
+            caption.textColor = .secondaryLabelColor
+            caption.lineBreakMode = .byTruncatingTail
+            caption.toolTip = note
+            caption.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            group.addArrangedSubview(caption)
+        }
         group.orientation = .vertical
         group.alignment = .leading
         group.spacing = 4
@@ -474,8 +483,8 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
     private func render() {
         rows = []
         let sum = data?.finance
-        chart.update(report: sum, label: localized("Накопленный известный эквивалент API", "Cumulative known API equivalent"),
-                     feeLabel: localized("Активные подписки", "Active subscriptions"))
+        chart.update(report: sum, label: localized("Оценка API по дням, накопительно", "API estimate by day, cumulative"),
+                     feeLabel: localized("Платежи по подпискам за период", "Subscription payments in range"))
         grouping.isHidden = tabs.selectedSegment != 0
         filterButton.isHidden = tabs.selectedSegment != 1
         comparison.isHidden = tabs.selectedSegment != 0
@@ -487,11 +496,28 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         pageNumber.stringValue = localized("Страница ", "Page ") + String(page + 1)
         chart.isHidden = tabs.selectedSegment != 0 || !chart.hasValues
         for view in metrics.arrangedSubviews { metrics.removeArrangedSubview(view); view.removeFromSuperview() }
+        let events = data?.totals.events
+        let missing = Int64(sum?.apiEstimateMissingEvents ?? 0)
+        let payments = sum?.subscriptionPayments
+        let apiNote = events.map {
+            localized("Полная оценка: ", "Fully estimated: ") + number(max(0, $0 - missing)) + " / " + number($0)
+        } ?? ""
+        let subscriptionNote: String
+        if data?.profile.subscriptions.isEmpty == true {
+            subscriptionNote = localized("Добавь план в «Действиях»", "Add a plan from Actions")
+        } else if let payments, payments.missingRates > 0 {
+            subscriptionNote = localized("Без цены или курса: ", "Missing fee or rate: ") + number(Int64(payments.missingRates))
+        } else {
+            subscriptionNote = localized("По графику внесённых планов", "From saved billing schedules")
+        }
+        let subscriptionValue = payments?.events == 0 && data?.profile.subscriptions.isEmpty == false
+            ? money(sum.map { Money(0, currency: $0.currency) })
+            : money(payments?.knownSubtotal)
         [
-            metric(localized("Токены", "Tokens"), number(data?.totals.tokens)),
-            metric(localized("События", "Events"), number(data?.totals.events)),
-            metric(localized("Стоимость подписок", "Subscription fees"), money(sum?.activeSubscriptionKnownSubtotal)),
-            metric(localized("Эквивалент подписки", "Subscription equivalent"), money(sum?.subscription.knownSubtotal))
+            metric(localized("Потрачено токенов", "Tokens used"), number(data?.totals.tokens),
+                   note: localized("Событий: ", "Events: ") + number(events)),
+            metric(localized("Столько стоило бы по API", "Estimated API cost"), money(sum?.apiEstimateKnownSubtotal), note: apiNote),
+            metric(localized("Платежи по подпискам", "Subscription payments"), subscriptionValue, note: subscriptionNote)
         ].forEach { metrics.addArrangedSubview($0) }
 
         if let prior = data?.previous, let sum, tabs.selectedSegment == 0 {
@@ -554,14 +580,14 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             default: groups = sum?.bySource; title = localized("Инструмент", "Tool")
             }
             columns = [(title, 190), (localized("События", "Events"), 125),
-                       (localized("Известный эквивалент API", "Known API equivalent"), 235),
-                       (localized("Без полной оценки", "Missing full estimate"), 170)]
+                       (localized("Оценка по тарифам API", "Estimated API cost"), 235),
+                       (localized("Оценка неполная", "Incomplete estimates"), 170)]
             overviewRows = (groups ?? [:]).sorted { $0.key < $1.key }
             rows = overviewRows.map { key, value in
                 [key.isEmpty ? "—" : key, number(Int64(value.events)), money(value.knownSubtotal), number(Int64(value.missing))]
             }
-            hint.stringValue = localized("Эквивалент API — оценка по тарифам. Подтверждённые расходы API: ",
-                                         "API equivalent uses published prices. Confirmed API charges: ")
+            hint.stringValue = localized("Оценка API показывает рассчитанную часть. Подтверждённые списания API: ",
+                                         "The API estimate includes calculable costs. Confirmed API charges: ")
                 + money(sum?.confirmedAPIKnownSubtotal)
             if let billing = sum?.importedBillingBySource["cursor"], let amount = billing.knownSubtotal {
                 hint.stringValue += " · " + localized("Биллинг Cursor", "Cursor billing") + " " + money(amount)

@@ -55,9 +55,9 @@ public struct BillingSummary: Codable, Sendable {
     public private(set) var missingRates = 0
     public private(set) var knownSubtotal: Money?
 
-    fileprivate mutating func add(_ charge: Money, at time: Int64, profile: FinanceProfile) {
+    fileprivate mutating func add(_ charge: Money?, at time: Int64, profile: FinanceProfile) {
         events += 1
-        guard let converted = profile.converted(charge, at: time) else {
+        guard let charge, let converted = profile.converted(charge, at: time) else {
             missingRates += 1
             return
         }
@@ -76,6 +76,12 @@ public struct FinanceReport: Codable, Sendable {
     public let confirmedAPIMissingRates: Int
     public let importedBillingBySource: [String: BillingSummary]
     public let attributedToMultiplePlans: Int
+    public let subscriptionPayments: BillingSummary?
+    public var apiEstimateKnownSubtotal: Money? {
+        let amounts = bySource.values.compactMap { $0.knownSubtotal?.amount.value }
+        return amounts.isEmpty ? nil : Money(amounts.reduce(0, +), currency: currency)
+    }
+    public var apiEstimateMissingEvents: Int { bySource.values.reduce(0) { $0 + $1.missing } }
     public let activeSubscriptionKnownSubtotal: Money?
     public let activeSubscriptionsMissingRates: Int
     public let activeSubscriptions: [SubscriptionSummary]
@@ -160,6 +166,24 @@ public struct FinanceReport: Codable, Sendable {
         let charges = profile.confirmedAPICharges.filter { from <= $0.timestamp && $0.timestamp < until }
         let converted = charges.compactMap { profile.converted($0.amount, at: $0.timestamp) }
 
+        var payments = BillingSummary()
+        for plan in profile.subscriptions {
+            var time = max(from, plan.start)
+            let prices = plan.prices.sorted { $0.effectiveAt < $1.effectiveAt }
+            var priceIndex = 0
+            var price: Money?
+            while time < until, let window = plan.period(containing: time) {
+                if window.start >= from {
+                    while priceIndex < prices.count, prices[priceIndex].effectiveAt <= window.start {
+                        price = prices[priceIndex].price
+                        priceIndex += 1
+                    }
+                    payments.add(price, at: window.start, profile: profile)
+                }
+                time = window.end
+            }
+        }
+
         let subscriptions = active.map { plan, window in
             let fee = plan.prices.filter { $0.effectiveAt <= window.start }
                 .max { $0.effectiveAt < $1.effectiveAt }
@@ -197,6 +221,7 @@ public struct FinanceReport: Codable, Sendable {
             confirmedAPIKnownSubtotal: converted.isEmpty ? nil : Money(converted.reduce(0, +), currency: profile.currency),
             confirmedAPIMissingRates: charges.count - converted.count, importedBillingBySource: importedBilling,
             attributedToMultiplePlans: shared,
+            subscriptionPayments: payments,
             activeSubscriptionKnownSubtotal: fees.isEmpty ? nil : Money(fees.reduce(0, +), currency: profile.currency),
             activeSubscriptionsMissingRates: subscriptions.count - fees.count, activeSubscriptions: subscriptions,
             bySource: bySource, byProvider: byProvider, byModel: byModel, byProject: byProject, byUTCDay: byDay,

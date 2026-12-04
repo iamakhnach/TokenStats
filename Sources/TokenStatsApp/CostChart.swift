@@ -19,7 +19,8 @@ final class CostChart: NSView {
         interval = report.map { ($0.window.start, $0.window.end) }
         self.label = label
         self.feeLabel = feeLabel
-        fee = report?.activeSubscriptionKnownSubtotal
+        let payments = report?.subscriptionPayments
+        fee = payments?.missingRates == 0 ? payments?.knownSubtotal : nil
         setAccessibilityLabel(label)
         needsDisplay = true
     }
@@ -30,15 +31,22 @@ final class CostChart: NSView {
         super.draw(dirtyRect)
         guard !values.isEmpty, let interval, interval.until > interval.from else { return }
         let terminal = values.reduce(Decimal.zero) { $0 + $1.money.amount.value }
-        let amount = money(Money(terminal, currency: values[0].money.currency))
         let title: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: NSColor.secondaryLabelColor
         ]
         let style = NSMutableParagraphStyle()
         style.lineBreakMode = .byTruncatingTail
-        let text = NSAttributedString(string: label + " · " + amount,
+        let text = NSAttributedString(string: label,
                                       attributes: title.merging([.paragraphStyle: style]) { _, new in new })
         text.draw(in: NSRect(x: 0, y: bounds.maxY - 17, width: bounds.width, height: 17))
+
+        let from = Date(timeIntervalSince1970: Double(interval.from) / 1000)
+        let through = Date(timeIntervalSince1970: Double(interval.until - 1) / 1000)
+        let dates = from.formatted(date: .numeric, time: .omitted)
+            + " – " + through.formatted(date: .numeric, time: .omitted)
+        let range = NSAttributedString(string: dates, attributes: title)
+        let rangeWidth = ceil(range.size().width)
+        range.draw(in: NSRect(x: max(0, bounds.width - rangeWidth), y: 1, width: rangeWidth, height: 17))
 
         let graph = NSRect(x: 1, y: 28, width: max(1, bounds.width - 2), height: max(1, bounds.height - 51))
         NSColor.separatorColor.setStroke()
@@ -63,7 +71,7 @@ final class CostChart: NSView {
             NSColor.secondaryLabelColor.setStroke()
             rule.stroke()
             NSAttributedString(string: feeLabel + " · " + money(fee), attributes: title)
-                .draw(in: NSRect(x: 0, y: 1, width: bounds.width, height: 17))
+                .draw(in: NSRect(x: 0, y: 1, width: max(0, bounds.width - rangeWidth - 12), height: 17))
         }
 
         let line = NSBezierPath()
