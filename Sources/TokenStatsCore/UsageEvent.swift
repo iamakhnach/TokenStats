@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Funding: String, Codable, Sendable {
-    case subscription, api, free, unknown
+    case subscription, api, free, local, unknown
 }
 
 public enum UsageQuality: String, Codable, Sendable {

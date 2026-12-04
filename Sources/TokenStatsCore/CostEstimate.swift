@@ -39,6 +39,7 @@ public struct PriceCalculator {
     }
 
     public func estimate(_ event: UsageEvent, at pricingTime: Int64? = nil) -> CostEstimate {
+        guard event.funding != .local else { return unavailable("local") }
         let time = pricingTime ?? event.timestampMilliseconds
         guard let model = event.model, let provider = event.provider,
               let price = index[provider]?[model]?.first(where: { $0.effectiveAt <= time }),

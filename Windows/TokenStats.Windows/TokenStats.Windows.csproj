@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>TokenStats</AssemblyName>
+    <Version>0.6.0</Version>
+    <ApplicationIcon>TokenStats.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TokenStats.Core/TokenStats.Core.csproj" />
+    <EmbeddedResource Include="TokenStats.ico" LogicalName="TokenStats.Windows.TokenStats.ico" />
+  </ItemGroup>
+</Project>

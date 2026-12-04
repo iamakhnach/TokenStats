@@ -299,6 +299,10 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
                               #selector(chooseSource), value: source.settingKey))
         }
         menu.addItem(item(tr("Импортировать выгрузку Cursor…", "Import Cursor billing export…"), #selector(importCursor)))
+        menu.addItem(item(tr("Импортировать ответы Ollama…", "Import Ollama responses…"),
+                          #selector(importLocalResponses(_:)), value: LocalUsageImporter.Runtime.ollama.rawValue))
+        menu.addItem(item(tr("Импортировать ответы LM Studio…", "Import LM Studio responses…"),
+                          #selector(importLocalResponses(_:)), value: LocalUsageImporter.Runtime.lmStudio.rawValue))
         menu.addItem(item(tr("Установить сборщик Copilot CLI…", "Install Copilot CLI collector…"), #selector(installCopilot)))
         menu.addItem(item(tr("Сбросить пути источников", "Reset source paths"), #selector(resetSources)))
         menu.addItem(item(tr("Хранение истории…", "History retention…"), #selector(setRetention)))
@@ -546,6 +550,40 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
                 let errors = report.failures > 0
                     ? self.tr(". Не прочитано файлов: ", ". Files not read: ") + String(report.failures) : ""
                 self.alert(result + errors)
+            }
+        }
+    }
+
+    @objc private func importLocalResponses(_ sender: NSMenuItem) {
+        guard let value = sender.representedObject as? String,
+              let runtime = LocalUsageImporter.Runtime(rawValue: value) else { return }
+        compactPopover.performClose(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        let picker = NSOpenPanel()
+        picker.message = runtime == .ollama
+            ? tr("Выберите сохранённые ответы локальных моделей Ollama.",
+                 "Select saved inference responses from local Ollama models.")
+            : tr("Выберите ответы локального LM Studio из /v1/chat/completions.",
+                 "Select local LM Studio responses from /v1/chat/completions.")
+        picker.allowedContentTypes = [.json] + ["jsonl", "ndjson"].compactMap { UTType(filenameExtension: $0) }
+        picker.canChooseDirectories = false
+        picker.allowsMultipleSelection = true
+        picker.begin { [weak self] response in
+            guard let self, response == .OK else { return }
+            self.model.importLocal(picker.urls, runtime: runtime) { report in
+                guard let report else {
+                    self.alert(self.tr("Не удалось открыть базу TokenStats", "Unable to open the TokenStats database"))
+                    return
+                }
+                self.dashboard?.reload()
+                var summary = self.tr("Добавлено: ", "Added: ") + number(Int64(report.events))
+                if report.malformed > 0 {
+                    summary += "\n" + self.tr("Неподходящих записей: ", "Unsupported records: ") + number(Int64(report.malformed))
+                }
+                if report.failures > 0 {
+                    summary += "\n" + self.tr("Не прочитано файлов: ", "Files not read: ") + number(Int64(report.failures))
+                }
+                self.alert(summary)
             }
         }
     }

@@ -423,7 +423,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let labels = [localized("Инструмент", "Tool"), localized("Провайдер", "Provider"),
                       localized("Модель", "Model"), localized("Проект", "Project path"),
                       localized("Сессия", "Session ID")]
-        let funding: [Funding?] = [nil, .subscription, .api, .free, .unknown]
+        let funding: [Funding?] = [nil, .subscription, .api, .free, .local, .unknown]
         let payment = NSPopUpButton()
         payment.addItems(withTitles: funding.map { $0.map(localizedFunding) ?? localized("Любой", "Any") })
         payment.selectItem(at: funding.firstIndex(of: historyFilter.funding) ?? 0)
@@ -527,8 +527,10 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let missing = Int64(sum?.apiEstimateMissingEvents ?? 0)
         let payments = sum?.subscriptionPayments
         let apiNote = events.map {
-            let covered = max(0, $0 - missing + Int64(sum?.apiEstimatePartialEvents ?? 0))
-            return localized("С оценкой: ", "With estimate: ") + number(covered) + " / " + number($0)
+            let applicable = max(0, $0 - Int64(sum?.localUsage?.events ?? 0))
+            let covered = max(0, applicable - missing + Int64(sum?.apiEstimatePartialEvents ?? 0))
+            guard applicable > 0 else { return localized("Нет событий для оценки API", "No events for API estimate") }
+            return localized("С оценкой: ", "With estimate: ") + number(covered) + " / " + number(applicable)
         } ?? ""
         let subscriptionNote: String
         if data?.profile.subscriptions.isEmpty == true {
@@ -565,7 +567,8 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             rows = usageRows.map { event in
                 [Date(timeIntervalSince1970: Double(event.timestampMilliseconds) / 1000)
                     .formatted(date: .numeric, time: .omitted), event.key.source, event.model ?? "—",
-                 number(event.tokens.uncachedInput), number(event.tokens.output), number(event.tokens.cacheRead),
+                 number(event.tokens.uncachedInput ?? (event.funding == .local ? event.tokens.reportedInput : nil)),
+                 number(event.tokens.output), number(event.tokens.cacheRead),
                  event.project.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "—"]
             }
             hint.stringValue = localized("Поиск по всему периоду. Экспорт включает все события в диапазоне.",
@@ -866,7 +869,10 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
                 lines.append(localized("Сумма из выгрузки биллинга", "Amount from billing export") + " · " + money(billed))
             }
             lines += estimate.lines.map { $0.unit.rawValue + " · " + number($0.quantity) + " · " + money($0.charge) }
-            if !estimate.missing.isEmpty {
+            if event.funding == .local {
+                lines.append(localized("Локальная модель. Стоимость API не применяется.",
+                                       "Local model. API pricing does not apply."))
+            } else if !estimate.missing.isEmpty {
                 let reasons = estimate.missing.map { reason in
                     switch reason {
                     case "context": return localized("Неизвестен размер контекста запросов", "Request context size unavailable")
@@ -974,6 +980,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         case .subscription: return localized("Подписка", "Subscription")
         case .api: return "API"
         case .free: return localized("Бесплатно", "Free")
+        case .local: return localized("Локально", "Local")
         case .unknown: return localized("Неизвестно", "Unknown")
         }
     }

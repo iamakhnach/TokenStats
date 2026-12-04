@@ -1,0 +1,43 @@
+name: Windows build
+on:
+  push:
+    paths:
+      - Windows/**
+      - Sources/TokenStatsCore/Resources/prices.json
+      - .github/workflows/windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify storage, import and pricing
+        run: dotnet run --configuration Release --project Windows/TokenStats.Checks
+      - name: Package native app
+        shell: pwsh
+        run: |
+          foreach ($architecture in @('x64', 'arm64')) {
+            dotnet publish Windows/TokenStats.Windows -c Release -r "win-$architecture" --self-contained true -o "dist/win-$architecture"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Compress-Archive -Path "dist/win-$architecture/*" -DestinationPath "dist/TokenStats-Windows-$architecture.zip"
+          }
+      - name: Open and close WPF and tray on Windows
+        shell: pwsh
+        run: |
+          $smoke = Start-Process -FilePath 'dist/win-x64/TokenStats.exe' -ArgumentList '--smoke' -PassThru
+          if (-not $smoke.WaitForExit(30000)) {
+            Stop-Process -Id $smoke.Id -Force
+            throw 'TokenStats did not finish its WPF smoke test within 30 seconds.'
+          }
+          if ($smoke.ExitCode -ne 0) { exit $smoke.ExitCode }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TokenStats-Windows
+          path: dist/TokenStats-Windows-*.zip

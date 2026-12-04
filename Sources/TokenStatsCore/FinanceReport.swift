@@ -34,7 +34,7 @@ private struct Contribution {
         let time = event.timestampMilliseconds
         subtotal = estimate.knownSubtotal.flatMap { profile.converted($0, at: time) }
         cacheSavings = estimate.cacheSavings.flatMap { profile.converted($0, at: time) }
-        missing = estimate.total == nil || subtotal == nil
+        missing = event.funding != .local && (estimate.total == nil || subtotal == nil)
         partial = event.quality != .exact
     }
 }
@@ -88,6 +88,7 @@ public struct FinanceReport: Codable, Sendable {
     public let apiUsageEstimate: CostSummary
     public let unknownFunding: CostSummary
     public let free: CostSummary
+    public let localUsage: CostSummary?
     public let confirmedAPIKnownSubtotal: Money?
     public let confirmedAPIMissingRates: Int
     public let importedBillingBySource: [String: BillingSummary]
@@ -190,8 +191,10 @@ public struct FinanceReport: Codable, Sendable {
                 lastDay = dayFormat.string(from: Date(timeIntervalSince1970: Double(time) / 1000))
             }
             byDay[lastDay, default: CostSummary()].add(contribution, in: profile.currency)
-            sessions[event.key.source, default: []].insert(event.key.sessionID)
-            all.add(contribution, in: profile.currency)
+            if funding != .local {
+                sessions[event.key.source, default: []].insert(event.key.sessionID)
+                all.add(contribution, in: profile.currency)
+            }
         }
 
         let charges = profile.confirmedAPICharges.filter { from <= $0.timestamp && $0.timestamp < until }
@@ -270,6 +273,7 @@ public struct FinanceReport: Codable, Sendable {
             currency: profile.currency, window: BillingWindow(start: from, end: until),
             subscription: buckets[.subscription] ?? CostSummary(), apiUsageEstimate: buckets[.api] ?? CostSummary(),
             unknownFunding: buckets[.unknown] ?? CostSummary(), free: buckets[.free] ?? CostSummary(),
+            localUsage: buckets[.local],
             confirmedAPIKnownSubtotal: converted.isEmpty ? nil : Money(converted.reduce(0, +), currency: profile.currency),
             confirmedAPIMissingRates: charges.count - converted.count, importedBillingBySource: importedBilling,
             attributedToMultiplePlans: shared,

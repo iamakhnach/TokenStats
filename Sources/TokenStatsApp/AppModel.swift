@@ -401,10 +401,23 @@ final class AppModel: @unchecked Sendable {
     }
 
     func importCursor(_ files: [URL], completion: @escaping (ImportReport?) -> Void) {
+        importResponses(source: "cursor", completion: completion) { storage in
+            CursorBillingImporter(store: storage).scan(files)
+        }
+    }
+
+    func importLocal(_ files: [URL], runtime: LocalUsageImporter.Runtime, completion: @escaping (ImportReport?) -> Void) {
+        importResponses(source: runtime.rawValue, completion: completion) { storage in
+            LocalUsageImporter(store: storage, runtime: runtime).scan(files)
+        }
+    }
+
+    private func importResponses(source: String, completion: @escaping (ImportReport?) -> Void,
+                                 scan: @escaping @Sendable (UsageStore) -> ImportReport) {
         queue.async { [self] in
             let result = try? {
                 let storage = try localStore()
-                let report = CursorBillingImporter(store: storage).scan(files)
+                let report = scan(storage)
                 let now = Date()
                 let totals = try storage.totalUsage(from: milliseconds(Calendar.current.startOfDay(for: now)),
                                                     until: milliseconds(now) + 1)
@@ -412,7 +425,7 @@ final class AppModel: @unchecked Sendable {
             }()
             DispatchQueue.main.async {
                 if let (report, totals) = result {
-                    self.lastReports["cursor"] = report
+                    self.lastReports[source] = report
                     self.today = totals
                     self.onChange?()
                     completion(report)

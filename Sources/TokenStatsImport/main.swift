@@ -5,7 +5,7 @@ import TokenStatsCore
 let usage = """
 Usage: tokenstats-import --db PATH [--codex PATH] [--claude PATH] [--gemini PATH] [--opencode PATH]
        [--qwen PATH] [--cline PATH] [--roo PATH] [--kilo PATH]
-       [--copilot PATH] [--cursor BILLING_JSON] [--watch]
+       [--copilot PATH] [--cursor BILLING_JSON] [--ollama JSON_OR_JSONL] [--lm-studio JSON_OR_JSONL] [--watch]
 Source options replace their default locations. All paths except --db and --opencode can be repeated.
 """
 
@@ -25,18 +25,24 @@ func run() throws -> Bool {
     var openCode: URL?
     var watch = false
     var cursorPages: [URL] = []
+    var localResponses: [LocalUsageImporter.Runtime: [URL]] = [:]
     var extraPaths: [AdditionalSource: [URL]] = [:]
 
     while let option = args.next() {
         if option == "--help" { print(usage); return true }
         if option == "--watch" { watch = true; continue }
         let additional = option.hasPrefix("--") ? AdditionalSource(rawValue: String(option.dropFirst(2))) : nil
-        guard additional != nil || ["--db", "--codex", "--claude", "--gemini", "--opencode", "--cursor"].contains(option),
+        let runtime = option.hasPrefix("--") ? LocalUsageImporter.Runtime(rawValue: String(option.dropFirst(2))) : nil
+        guard additional != nil || runtime != nil || ["--db", "--codex", "--claude", "--gemini", "--opencode", "--cursor"].contains(option),
               let path = args.next(), !path.isEmpty, !path.hasPrefix("--") else {
             fputs(usage + "\n", stderr)
             return false
         }
         let url = URL(fileURLWithPath: path).standardizedFileURL
+        if let runtime {
+            localResponses[runtime, default: []].append(url)
+            continue
+        }
         if let additional {
             extraPaths[additional, default: []].append(url)
             continue
@@ -75,6 +81,9 @@ func run() throws -> Bool {
                        "gemini": geminiImporter.scan(gemini), "opencode": openCodeImporter.scan(openCodeDB)]
         for (source, paths) in active { reports[source.rawValue] = source.scan(paths, into: store) }
         if !cursorPages.isEmpty { reports["cursor"] = CursorBillingImporter(store: store).scan(cursorPages) }
+        for (runtime, paths) in localResponses {
+            reports[runtime.rawValue] = LocalUsageImporter(store: store, runtime: runtime).scan(paths)
+        }
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         if let data = try? encoder.encode(reports) {
@@ -85,7 +94,9 @@ func run() throws -> Bool {
     }
     if watch {
         let extras = active.flatMap { $0.0.watchers(for: $0.1) }
-        try watchChanges(codex + claude + gemini + [openCodeDB.deletingLastPathComponent()] + extras + cursorPages) {
+        let directories = codex + claude + gemini + [openCodeDB.deletingLastPathComponent()] + extras
+        let savedResponses = cursorPages + localResponses.values.flatMap { $0 }
+        try watchChanges(directories + savedResponses) {
             _ = scan()
         }
         return true

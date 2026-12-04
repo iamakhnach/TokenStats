@@ -60,7 +60,7 @@ public final class UsageStore {
                 }
                 try migratePricingFields()
                 try migrateBillingFields()
-            case 3, 4, 5:
+            case 3, 4, 5, 6:
                 guard applicationID == Int64(tokenStatsID) else {
                     throw UsageStoreError.unsupportedSchema(version)
                 }
@@ -69,6 +69,7 @@ public final class UsageStore {
                 throw UsageStoreError.unsupportedSchema(version)
             }
             if version < 5 { try migrateRequestInput() }
+            if version < 6 { try migrateLocalFunding() }
             if applicationID == 0 { try execute("PRAGMA application_id = \(tokenStatsID)") }
         }
         try execute("PRAGMA journal_mode = WAL")
@@ -186,7 +187,8 @@ public final class UsageStore {
 
     public func totalUsage(from: Int64, until: Int64) throws -> (events: Int64, tokens: Int64) {
         try statement("""
-            SELECT count(*), coalesce(sum(coalesce(uncached_input, 0) + coalesce(cache_read, 0)
+            SELECT count(*), coalesce(sum(coalesce(uncached_input, CASE WHEN funding = 'local' THEN reported_input END, 0)
+                   + coalesce(cache_read, 0)
                    + coalesce(cache_write, 0) + coalesce(output, 0)), 0)
             FROM usage_event WHERE timestamp_ms >= ? AND timestamp_ms < ?
             """) { query in
@@ -251,9 +253,9 @@ public final class UsageStore {
         }
         try verify("PRAGMA application_id", equals: String(0x544B5354))
         let version = try self.schemaVersion(of: source)
-        guard (3...5).contains(version) else { throw UsageStoreError.unsupportedSchema(version) }
+        guard (3...6).contains(version) else { throw UsageStoreError.unsupportedSchema(version) }
         try verify("PRAGMA quick_check", equals: "ok")
-        if version < 5 {
+        if version < 6 {
             let staged = recovery.deletingLastPathComponent().appendingPathComponent(".restore-" + UUID().uuidString + ".sqlite")
             let migrated = staged.appendingPathExtension("backup")
             defer {
@@ -342,6 +344,18 @@ public final class UsageStore {
         try execute("PRAGMA user_version = 5")
     }
 
+    private func migrateLocalFunding() throws {
+        try execute(Self.eventTable("usage_event_v6", localFunding: true))
+        try execute("""
+            INSERT INTO usage_event_v6 (\(Self.eventColumns))
+                SELECT \(Self.eventColumns) FROM usage_event;
+            DROP TABLE usage_event;
+            ALTER TABLE usage_event_v6 RENAME TO usage_event;
+            CREATE INDEX usage_event_by_time ON usage_event(timestamp_ms);
+            PRAGMA user_version = 6;
+            """)
+    }
+
     private func write(_ event: UsageEvent, to query: Statement) throws {
         try query.bind(event.key.source, at: 1)
         try query.bind(event.key.sessionID, at: 2)
@@ -398,8 +412,20 @@ public final class UsageStore {
         return try work(Statement(handle: handle))
     }
 
-    private static let initialSchema = """
-        CREATE TABLE usage_event (
+    private static func eventTable(_ name: String, localFunding: Bool) -> String {
+        let local = localFunding ? ", 'local'" : ""
+        let extraColumns = localFunding ? """
+            cache_write_5m INTEGER CHECK (cache_write_5m >= 0),
+            cache_write_1h INTEGER CHECK (cache_write_1h >= 0),
+            web_search INTEGER CHECK (web_search >= 0),
+            web_fetch INTEGER CHECK (web_fetch >= 0),
+            reported_input INTEGER CHECK (reported_input >= 0),
+            billing_amount TEXT,
+            billing_currency TEXT,
+            request_input INTEGER CHECK (request_input >= 0),
+            """ : ""
+        return """
+        CREATE TABLE \(name) (
             source TEXT NOT NULL CHECK (length(source) > 0),
             session_id TEXT NOT NULL CHECK (length(session_id) > 0),
             record_id TEXT NOT NULL CHECK (length(record_id) > 0),
@@ -407,15 +433,20 @@ public final class UsageStore {
             provider TEXT,
             model TEXT,
             project TEXT,
-            funding TEXT NOT NULL CHECK (funding IN ('subscription', 'api', 'free', 'unknown')),
+            funding TEXT NOT NULL CHECK (funding IN ('subscription', 'api', 'free', 'unknown'\(local))),
             quality TEXT NOT NULL CHECK (quality IN ('exact', 'estimated', 'partial')),
             uncached_input INTEGER CHECK (uncached_input >= 0),
             cache_read INTEGER CHECK (cache_read >= 0),
             cache_write INTEGER CHECK (cache_write >= 0),
             output INTEGER CHECK (output >= 0),
             reasoning INTEGER CHECK (reasoning >= 0 AND reasoning <= output),
+            \(extraColumns)
             PRIMARY KEY (source, session_id, record_id)
         ) WITHOUT ROWID;
+        """
+    }
+
+    private static let initialSchema = eventTable("usage_event", localFunding: false) + "\n" + """
         CREATE INDEX usage_event_by_time ON usage_event(timestamp_ms);
         CREATE TABLE checkpoint (
             source TEXT NOT NULL,

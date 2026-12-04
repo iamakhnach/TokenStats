@@ -15,7 +15,8 @@ struct UsageStoreChecks {
         try checks.testCodexContextEstimateRetainsBaseCost()
         try checks.testSubscriptionPaymentsInRange()
         try checks.testStructuredHistoryFilter()
-        print("10 storage and catalog checks passed")
+        try checks.testLocalInferenceImportAndFinanceIsolation()
+        print("11 storage and catalog checks passed")
     }
 
     func testFixtureRoundTripsAcrossStoreReopen() throws {
@@ -255,6 +256,53 @@ struct UsageStoreChecks {
             filter.category = nil
             filter.project = "unmatched"
             try equal(store.historyPage(from: 0, until: Int64.max, filter: filter).events, [])
+        }
+    }
+
+    func testLocalInferenceImportAndFinanceIsolation() throws {
+        try withDatabase { url in
+            let store = try UsageStore(url: url)
+            let directory = url.deletingLastPathComponent()
+            let ollama = directory.appendingPathComponent("ollama.jsonl")
+            let studio = directory.appendingPathComponent("studio.json")
+            try Data("""
+                {"done":false,"response":"fixture-fragment"}
+                {"done":true,"model":"test:small","created_at":"2026-07-12T10:30:45.123456Z","prompt_eval_count":10,"prompt_eval_cached_count":4,"eval_count":2,"response":"fixture-secret"}
+                {"done":true,"model":"bad","created_at":"bad","prompt_eval_count":10}
+                """.utf8).write(to: ollama)
+            try Data("""
+                [{"id":"chatcmpl-fixture","model":"test/local","created":1783852245,
+                  "usage":{"prompt_tokens":12,"completion_tokens":0},"choices":[{"message":{"content":"fixture-secret"}}]}]
+                """.utf8).write(to: studio)
+            let first = LocalUsageImporter(store: store, runtime: .ollama)
+            let report = first.scan([ollama])
+            try equal(report.events, 1)
+            try equal(report.malformed, 1)
+            try equal(first.scan([ollama]).events, 0)
+            let copy = directory.appendingPathComponent("copy.jsonl")
+            try FileManager.default.copyItem(at: ollama, to: copy)
+            try equal(first.scan([copy]).events, 0)
+            try equal(LocalUsageImporter(store: store, runtime: .lmStudio).scan([studio]).events, 1)
+            var filter = HistoryFilter()
+            filter.funding = .local
+            let events = try UsageStore(url: url).historyPage(from: 0, until: Int64.max, filter: filter).events
+            try equal(events.count, 2)
+            let native = try unwrap(events.first { $0.key.source == "ollama" })
+            try equal(native.tokens.uncachedInput, 6)
+            try equal(native.tokens.cacheRead, 4)
+            let compatible = try unwrap(events.first { $0.key.source == "lm-studio" })
+            try equal(compatible.tokens.reportedInput, 12)
+            try equal(compatible.tokens.cacheRead, nil)
+            try equal(compatible.tokens.output, 0)
+            try equal(String(decoding: JSONEncoder().encode(events), as: UTF8.self).contains("fixture-secret"), false)
+            try equal(store.totalUsage(from: 0, until: Int64.max).tokens, 24)
+            let finance = try FinanceReport.calculate(
+                store: store, calculator: PriceCalculator(catalog: PriceCatalog(prices: [])),
+                profile: .empty, from: 0, until: 1_800_000_000_000
+            )
+            try equal(finance.localUsage?.events, 2)
+            try equal(finance.apiEstimateMissingEvents, 0)
+            try equal(finance.apiEstimateKnownSubtotal, nil)
         }
     }
 
