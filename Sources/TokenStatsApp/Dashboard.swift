@@ -298,22 +298,42 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             return
         }
         guard let window else { return }
-        let from = NSDatePicker()
-        let through = NSDatePicker()
-        from.datePickerElements = [.yearMonthDay]
-        through.datePickerElements = [.yearMonthDay]
+        showDateRangeSheet(for: window)
+    }
+
+    @discardableResult
+    private func showDateRangeSheet(for window: NSWindow) -> NSView {
         let current = custom ?? .latest(7)
-        from.dateValue = Date(timeIntervalSince1970: Double(current.from) / 1000)
-        through.dateValue = Date(timeIntervalSince1970: Double(current.until - 1) / 1000)
-        let form = NSGridView(views: [
-            [NSTextField(labelWithString: localized("С", "From")), from],
-            [NSTextField(labelWithString: localized("По включительно", "Through")), through]
-        ])
-        form.rowSpacing = 8
-        form.columnSpacing = 10
+        let from = datePicker(milliseconds: current.from)
+        let through = datePicker(milliseconds: current.until - 1)
+        let rows = [
+            (NSTextField(labelWithString: localized("С", "From")), from),
+            (NSTextField(labelWithString: localized("По включительно", "Through")), through)
+        ]
+        let rowHeight = ceil(max(28, from.fittingSize.height, through.fittingSize.height))
+        let labelWidth = ceil(rows.map { $0.0.fittingSize.width }.max() ?? 0)
+        let pickerWidth = ceil(max(from.fittingSize.width, through.fittingSize.width))
+        let columnGap: CGFloat = 16
+        let rowGap: CGFloat = 8
+        // NSAlert sizes its accessory from its frame. Give each control its own row
+        // before attaching it so the sheet has the full height on first layout.
+        let form = NSView(frame: NSRect(x: 0, y: 0, width: labelWidth + columnGap + pickerWidth,
+                                       height: 2 * rowHeight + rowGap))
+        for (index, row) in rows.enumerated() {
+            let (label, picker) = row
+            let rowY = index == 0 ? rowHeight + rowGap : 0
+            let labelHeight = ceil(label.fittingSize.height)
+            let pickerHeight = ceil(picker.fittingSize.height)
+            label.frame = NSRect(x: 0, y: rowY + (rowHeight - labelHeight) / 2,
+                                 width: labelWidth, height: labelHeight)
+            picker.frame = NSRect(x: labelWidth + columnGap, y: rowY + (rowHeight - pickerHeight) / 2,
+                                  width: pickerWidth, height: pickerHeight)
+            picker.setAccessibilityLabel(label.stringValue)
+            form.addSubview(label)
+            form.addSubview(picker)
+        }
         let alert = NSAlert()
         alert.messageText = localized("Выбрать период", "Choose date range")
-        form.frame.size = form.fittingSize
         alert.accessoryView = form
         alert.addButton(withTitle: localized("Применить", "Apply"))
         alert.addButton(withTitle: localized("Отмена", "Cancel"))
@@ -337,6 +357,16 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             self.resetHistory()
             self.reload()
         }
+        return form
+    }
+
+    private func datePicker(milliseconds: Int64) -> NSDatePicker {
+        let picker = NSDatePicker()
+        picker.datePickerStyle = .textFieldAndStepper
+        picker.datePickerElements = [.yearMonthDay]
+        picker.dateValue = Date(timeIntervalSince1970: Double(milliseconds) / 1000)
+        picker.sizeToFit()
+        return picker
     }
     @objc private func openActions() { actions?() }
     func controlTextDidChange(_ obj: Notification) {
@@ -663,7 +693,30 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { step(index + 1) }
             }
         }
-        step(0)
+        guard let window else { completion(false); return }
+        period.selectItem(at: 4)
+        let form = showDateRangeSheet(for: window)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, let sheet = window.attachedSheet, form.window === sheet,
+                  let content = sheet.contentView else { completion(false); return }
+            let frames = form.subviews.map(\.frame)
+            let labels = form.subviews.compactMap { $0 as? NSTextField }
+            let pickers = form.subviews.compactMap { $0 as? NSDatePicker }
+            let laidOut = labels.count == 2 && pickers.count == 2
+                && content.bounds.contains(content.convert(form.bounds, from: form))
+                && frames.allSatisfy { !$0.isEmpty && form.bounds.contains($0) }
+                && frames.enumerated().allSatisfy { index, frame in
+                    frames.dropFirst(index + 1).allSatisfy { !frame.intersects($0) }
+                }
+            window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                guard laidOut, self.period.indexOfSelectedItem == self.lastPeriodIndex else {
+                    completion(false)
+                    return
+                }
+                step(0)
+            }
+        }
     }
 
     func calculateTariff() {
