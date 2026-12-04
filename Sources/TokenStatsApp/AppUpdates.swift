@@ -36,7 +36,7 @@ enum UpdateError: Error { case noGitHubCLI, commandFailed, invalidRelease, integ
 enum AppUpdates {
     static let repository = "iamakhnach/TokenStats"
     static let assetName = "TokenStats-macOS-universal.zip"
-    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.5.1"
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.5.2"
     static let automaticKey = "automaticAppUpdateChecks"
     static let intervalKey = "appUpdateCheckIntervalHours"
 

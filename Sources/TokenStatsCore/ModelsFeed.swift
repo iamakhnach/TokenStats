@@ -31,6 +31,14 @@ public enum ModelsFeed {
                         latest.model == "claude-sonnet-4-6" || latest.model == "deepseek-flash" ||
                         latest.model == "qwen-flash" || latest.model == "gemini-3.5-flash-lite"
                     ) { continue }
+                    if latest.source != url.absoluteString {
+                        let incoming = Dictionary(uniqueKeysWithValues: tiers.map { ($0.minimumInput, $0) })
+                        let coversPublishedTiers = latest.tiers.allSatisfy { published in
+                            guard let replacement = incoming[published.minimumInput] else { return false }
+                            return published.rates.keys.allSatisfy { replacement.rates[$0] != nil }
+                        }
+                        if !coversPublishedTiers { continue }
+                    }
                     if latest.tiers == tiers || latest.effectiveAt >= time { continue }
                 }
                 versions.append(ModelPrice(

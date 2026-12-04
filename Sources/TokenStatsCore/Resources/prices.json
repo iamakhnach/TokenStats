@@ -2,28 +2,45 @@
   "format": 1,
   "prices": [
     {
-      "provider": "openai",
-      "model": "gpt-6.2-sol",
+      "provider": "alibaba",
+      "model": "qwen-flash",
       "aliases": [],
       "currency": "USD",
       "effectiveAt": 1796331600000,
       "verifiedAt": 1796331600000,
-      "source": "https://developers.openai.com/api/docs/pricing",
-      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "source": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-flash",
+      "scope": "International standard text, implicit cache only.",
       "tiers": [
         {
           "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "2",
+              "amount": "0.05",
               "units": 1000000
             },
             "output": {
-              "amount": "10",
+              "amount": "0.4",
               "units": 1000000
             },
             "cacheRead": {
-              "amount": "0.10",
+              "amount": "0.01",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 256001,
+          "rates": {
+            "input": {
+              "amount": "0.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.05",
               "units": 1000000
             }
           }
@@ -31,14 +48,363 @@
       ]
     },
     {
-      "provider": "openai",
-      "model": "gpt-6.2-astra",
+      "provider": "alibaba",
+      "model": "qwen3.7-max",
       "aliases": [],
       "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://developers.openai.com/api/docs/pricing",
-      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "effectiveAt": 1796342400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "scope": "Alibaba Cloud Model Studio Global deployment, up to 1M input tokens.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.65",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.951",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen3.7-max-2026-05-20",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796342400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "scope": "Alibaba Cloud Model Studio Global deployment, up to 1M input tokens.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.65",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.951",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-2",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1700524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/31021aea87c30ccaecbd2e966e49a03834bfd1d2/pricing.pdf",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "24",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-2.0",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1700524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/31021aea87c30ccaecbd2e966e49a03834bfd1d2/pricing.pdf",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "24",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-2.1",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1700524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/31021aea87c30ccaecbd2e966e49a03834bfd1d2/pricing.pdf",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "24",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-5-sonnet-20240620",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1718928000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-3-5-sonnet",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-5-sonnet-20241022",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1729555200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/3-5-models-and-computer-use",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-7-sonnet-20250219",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1740355200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-3-7-sonnet",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-7-sonnet-20250219",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "3.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-haiku-20240307",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1710288000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-3-haiku",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-opus-20240229",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1709510400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-3-family",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "75",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-3-sonnet-20240229",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1709510400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-3-family",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-fable-5-1",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1789430400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "50",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "12.50",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-fable-5-2",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1794182400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
       "tiers": [
         {
           "minimumInput": 0,
@@ -51,37 +417,16 @@
               "amount": "40",
               "units": 1000000
             },
-            "cacheRead": {
-              "amount": "0.40",
-              "units": 1000000
-            }
-          }
-        }
-      ]
-    },
-    {
-      "provider": "openai",
-      "model": "gpt-6.1-sol",
-      "aliases": [],
-      "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://developers.openai.com/api/docs/pricing",
-      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
-      "tiers": [
-        {
-          "minimumInput": 0,
-          "rates": {
-            "input": {
-              "amount": "2",
-              "units": 1000000
-            },
-            "output": {
+            "cacheWrite5m": {
               "amount": "10",
               "units": 1000000
             },
+            "cacheWrite1h": {
+              "amount": "16",
+              "units": 1000000
+            },
             "cacheRead": {
-              "amount": "0.10",
+              "amount": "0.20",
               "units": 1000000
             }
           }
@@ -89,14 +434,14 @@
       ]
     },
     {
-      "provider": "openai",
-      "model": "gpt-6.1-terra",
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5",
       "aliases": [],
       "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://developers.openai.com/api/docs/pricing",
-      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "effectiveAt": 1760486400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
       "tiers": [
         {
           "minimumInput": 0,
@@ -109,8 +454,2950 @@
               "amount": "5",
               "units": 1000000
             },
+            "cacheWrite5m": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-4-5-20251001",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1760486400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-haiku-5-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1791331200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.50",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "0.125",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.01",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 100001,
+          "rates": {
+            "input": {
+              "amount": "0.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "0.625",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "1",
+              "units": 1000000
+            },
             "cacheRead": {
               "amount": "0.05",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-instant-1.2",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1700524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/31021aea87c30ccaecbd2e966e49a03834bfd1d2/pricing.pdf",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.80",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-1",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754352000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "75",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "18.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-1-20250805",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754352000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "75",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "18.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-20250514",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1747872000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-4",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "75",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-20250514",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "75",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "18.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1763942400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-opus-4-5",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "6.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-5-20251101",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1763942400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-opus-4-5",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-5-20251101",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "6.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-6",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1770249600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "6.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-7",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1776297600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "6.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-4-8",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779926400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "6.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1784851200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "25",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "6.25",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-opus-5-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1790035200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-20250514",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1747872000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-4",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-20250514",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "3.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1759104000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-sonnet-4-5",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "3.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5-20250929",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1759104000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-sonnet-4-5",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5-20250929",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1779840000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www-cdn.anthropic.com/files/4zrzovbb/website/3684c2faafb97418665782cea0001f439f74b1d2.pdf",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "3.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1771286400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://www.anthropic.com/news/claude-sonnet-4-6",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard Claude API text. Geographic and service-tier multipliers excluded.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "3.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "webSearch": {
+              "amount": "10",
+              "units": 1000
+            },
+            "webFetch": {
+              "amount": "0",
+              "units": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1782777600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1790553600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard first-party global Claude API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1738972800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://api-docs.deepseek.com/news/news1226/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.27",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.07",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "scope": "Peak-rate comparison. The actual off-peak schedule and holidays may lower the price.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.006",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-reasoner",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1737331200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://api-docs.deepseek.com/news/news250120/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.55",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.19",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.14",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "model": "gemini-2.5-flash",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1750118400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "scope": "Gemini Developer API paid text. Cache storage billed separately.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.03",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "model": "gemini-2.5-flash-lite",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1753142400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.01",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "model": "gemini-2.5-pro",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1750118400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "scope": "Gemini Developer API paid text. Cache storage billed separately.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.125",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 200001,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "model": "gemini-3.1-pro-preview",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796342400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 200001,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "18",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://aistudio.google.com/docs/pricing",
+      "scope": "Standard paid token charges. Cache storage and search allowances are outside the token estimate.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.03",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-large-2407",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1726531200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://mistral.ai/news/september-24-release/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "6",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-large-4-0",
+      "aliases": [
+        "mistral-large"
+      ],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://docs.mistral.ai/models/mistral-large-4-0",
+      "scope": "Standard global inference, USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.70",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.07",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-small-2409",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1726531200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://mistral.ai/news/september-24-release/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "ada",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661126400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.8",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "ada",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661990400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.4",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "babbage",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661126400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "babbage",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661990400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.5",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "curie",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661126400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "6",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "curie",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661990400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "davinci",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661126400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "60",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "davinci",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1661990400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/the-openai-api-is-now-more-affordable/20432",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1677628800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-chatgpt-and-whisper-apis/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1686614400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/function-calling-and-other-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1708041600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/new-embedding-models-and-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo-0125",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1706745600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/new-embedding-models-and-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo-0301",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1677628800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-chatgpt-and-whisper-apis/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo-0613",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1686614400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/function-calling-and-other-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo-1106",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1699228800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/new-models-and-developer-products-announced-at-devday/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo-16k",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1686614400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/function-calling-and-other-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-3.5-turbo-16k-0613",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1686614400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/function-calling-and-other-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1678752000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-research/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-0125-preview",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1706140800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/new-embedding-models-and-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-0314",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1678752000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-research/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-0613",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1686614400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-1106-preview",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1699228800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/new-models-and-developer-products-announced-at-devday/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-32k",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1678752000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-research/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "60",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "120",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-32k-0314",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1678752000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-research/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "60",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "120",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-turbo",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1712620800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/gpt-4-turbo",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-turbo-2024-04-09",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1712620800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/gpt-4-turbo",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4-turbo-preview",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1706140800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/new-embedding-models-and-api-updates/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744588800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-1/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-2025-04-14",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744588800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-1/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744588800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-1/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.60",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744588800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-1/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.60",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-nano",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744588800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-1/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.025",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4.1-nano-2025-04-14",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744588800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4-1/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.025",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1715558400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796342400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/gpt-4o",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-2024-05-13",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1715558400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-2024-08-06",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1722902400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-structured-outputs-in-the-api/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-2024-08-06",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-2024-11-20",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1732060800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/gpt-4o",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.25",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1721260800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.60",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.075",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini-2024-07-18",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1721260800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.60",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-4o-mini-2024-07-18",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.60",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.075",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-for-developers/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.125",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-2025-08-07",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-for-developers/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.125",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-for-developers/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.025",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-mini-2025-08-07",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-for-developers/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.025",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-nano",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-for-developers/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.05",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.005",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5-nano-2025-08-07",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1754524800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-for-developers/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.05",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.005",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.2",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1765411200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-2/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.75",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "14",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.175",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.2-2025-12-11",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1765411200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-2/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.75",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "14",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.175",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1772668800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-4/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.25",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "22.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-2026-03-05",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1772668800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-4/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.25",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "22.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1773705600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.75",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.075",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.75",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.075",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1773705600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.75",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.075",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-nano",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1773705600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-nano-2026-03-17",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1773705600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-4-mini-and-nano/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.25",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.5",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1776988800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-5/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "45",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.5-pro",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1776988800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-5-5/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "180",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
               "units": 1000000
             }
           }
@@ -177,7 +3464,7 @@
     },
     {
       "provider": "openai",
-      "model": "gpt-5.6-luna",
+      "model": "gpt-6.1-sol",
       "aliases": [],
       "currency": "USD",
       "effectiveAt": 1796331600000,
@@ -189,15 +3476,15 @@
           "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "0.20",
+              "amount": "2",
               "units": 1000000
             },
             "output": {
-              "amount": "1.20",
+              "amount": "10",
               "units": 1000000
             },
             "cacheRead": {
-              "amount": "0.02",
+              "amount": "0.10",
               "units": 1000000
             }
           }
@@ -206,7 +3493,7 @@
     },
     {
       "provider": "openai",
-      "model": "gpt-5.4-mini",
+      "model": "gpt-6.1-terra",
       "aliases": [],
       "currency": "USD",
       "effectiveAt": 1796331600000,
@@ -218,15 +3505,15 @@
           "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "0.75",
+              "amount": "1",
               "units": 1000000
             },
             "output": {
-              "amount": "4.50",
+              "amount": "5",
               "units": 1000000
             },
             "cacheRead": {
-              "amount": "0.075",
+              "amount": "0.05",
               "units": 1000000
             }
           }
@@ -234,14 +3521,72 @@
       ]
     },
     {
-      "provider": "anthropic",
-      "model": "claude-sonnet-4-6",
+      "provider": "openai",
+      "model": "gpt-6.2-astra",
       "aliases": [],
       "currency": "USD",
       "effectiveAt": 1796331600000,
       "verifiedAt": 1796331600000,
-      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
-      "scope": "Standard Claude API text. Geographic and service-tier multipliers excluded.",
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o1-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1726099200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
       "tiers": [
         {
           "minimumInput": 0,
@@ -251,56 +3596,115 @@
               "units": 1000000
             },
             "output": {
+              "amount": "12",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o1-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o1-mini-2024-09-12",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1726099200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o1-mini-2024-09-12",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o1-preview",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1726099200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
               "amount": "15",
               "units": 1000000
             },
-            "cacheRead": {
-              "amount": "0.30",
-              "units": 1000000
-            },
-            "cacheWrite5m": {
-              "amount": "3.75",
-              "units": 1000000
-            },
-            "cacheWrite1h": {
-              "amount": "6",
-              "units": 1000000
-            },
-            "webSearch": {
-              "amount": "10",
-              "units": 1000
-            },
-            "webFetch": {
-              "amount": "0",
-              "units": 1000
-            }
-          }
-        }
-      ]
-    },
-    {
-      "provider": "google",
-      "model": "gemini-3.5-flash-lite",
-      "aliases": [],
-      "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://aistudio.google.com/docs/pricing",
-      "scope": "Standard paid token charges. Cache storage and search allowances are outside the token estimate.",
-      "tiers": [
-        {
-          "minimumInput": 0,
-          "rates": {
-            "input": {
-              "amount": "0.30",
-              "units": 1000000
-            },
             "output": {
-              "amount": "2.50",
-              "units": 1000000
-            },
-            "cacheRead": {
-              "amount": "0.03",
+              "amount": "60",
               "units": 1000000
             }
           }
@@ -308,28 +3712,28 @@
       ]
     },
     {
-      "provider": "deepseek",
-      "model": "deepseek-flash",
+      "provider": "openai",
+      "model": "o1-preview",
       "aliases": [],
       "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
-      "scope": "Peak-rate comparison. The actual off-peak schedule and holidays may lower the price.",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
       "tiers": [
         {
           "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "0.30",
+              "amount": "15",
               "units": 1000000
             },
             "output": {
-              "amount": "1.20",
+              "amount": "60",
               "units": 1000000
             },
             "cacheRead": {
-              "amount": "0.006",
+              "amount": "7.50",
               "units": 1000000
             }
           }
@@ -337,45 +3741,319 @@
       ]
     },
     {
-      "provider": "alibaba",
-      "model": "qwen-flash",
+      "provider": "openai",
+      "model": "o1-preview-2024-09-12",
       "aliases": [],
       "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-flash",
-      "scope": "International standard text, implicit cache only.",
+      "effectiveAt": 1726099200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
       "tiers": [
         {
           "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "0.05",
+              "amount": "15",
               "units": 1000000
             },
             "output": {
-              "amount": "0.4",
-              "units": 1000000
-            },
-            "cacheRead": {
-              "amount": "0.01",
+              "amount": "60",
               "units": 1000000
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o1-preview-2024-09-12",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1727740800000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/api-prompt-caching/",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
         {
-          "minimumInput": 256001,
+          "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "0.25",
+              "amount": "15",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "60",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "7.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o3",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1749513600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/changelog",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o3-2025-04-16",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1749513600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/changelog",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o3-pro",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1749513600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/o3-pro",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "80",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o3-pro-2025-06-10",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1749513600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/o3-pro",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "80",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o4-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744761600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/o4-mini",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.275",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "o4-mini-2025-04-16",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1744761600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/o4-mini",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.275",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "text-ada-001",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1688601600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard text completions. Historical rate confirmed by the dated deprecation notice.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "text-babbage-001",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1688601600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard text completions. Historical rate confirmed by the dated deprecation notice.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "text-curie-001",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1688601600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard text completions. Historical rate confirmed by the dated deprecation notice.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
               "units": 1000000
             },
             "output": {
               "amount": "2",
               "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "text-davinci-001",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1688601600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard text completions. Historical rate confirmed by the dated deprecation notice.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "20",
+              "units": 1000000
             },
-            "cacheRead": {
-              "amount": "0.05",
+            "output": {
+              "amount": "20",
               "units": 1000000
             }
           }
@@ -383,30 +4061,95 @@
       ]
     },
     {
-      "provider": "mistral",
-      "model": "mistral-large-4-0",
-      "aliases": [
-        "mistral-large"
-      ],
+      "provider": "openai",
+      "model": "text-davinci-002",
+      "aliases": [],
       "currency": "USD",
-      "effectiveAt": 1796331600000,
-      "verifiedAt": 1796331600000,
-      "source": "https://docs.mistral.ai/models/mistral-large-4-0",
-      "scope": "Standard global inference, USD.",
+      "effectiveAt": 1688601600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard text completions. Historical rate confirmed by the dated deprecation notice.",
       "tiers": [
         {
           "minimumInput": 0,
           "rates": {
             "input": {
-              "amount": "0.70",
+              "amount": "20",
               "units": 1000000
             },
             "output": {
-              "amount": "2.10",
+              "amount": "20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "text-davinci-003",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1688601600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "scope": "Standard text completions. Historical rate confirmed by the dated deprecation notice.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.6",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796342400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://docs.x.ai/developers/pricing",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "6",
               "units": 1000000
             },
             "cacheRead": {
-              "amount": "0.07",
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 200000,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1",
               "units": 1000000
             }
           }
@@ -453,6 +4196,35 @@
             },
             "cacheRead": {
               "amount": "1",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "xai",
+      "model": "grok-code-fast-1",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1756339200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://x.ai/news/grok-code-fast-1",
+      "scope": "Standard direct API text pricing in USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
               "units": 1000000
             }
           }

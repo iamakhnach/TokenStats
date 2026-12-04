@@ -10,9 +10,10 @@ struct UsageStoreChecks {
         try checks.testInvalidEventRollsBackWholeBatchAndLeavesCheckpointForRetry()
         try checks.testSQLiteBackup()
         try checks.testModelsFeedPreservesVersionsAndSpecialRates()
+        try checks.testBundledTariffsUseEventDate()
         try checks.testRetentionPreventsRestoringExpiredEventsOnReplay()
         try checks.testStructuredHistoryFilter()
-        print("7 storage and catalog checks passed")
+        print("8 storage and catalog checks passed")
     }
 
     func testFixtureRoundTripsAcrossStoreReopen() throws {
@@ -138,6 +139,27 @@ struct UsageStoreChecks {
         let changed = try ModelsFeed.applying(second, to: updated, time: observation + 1)
         try equal(changed.prices.filter { $0.model == "fixture-model" }.map(\.effectiveAt),
                   [observation, observation + 1])
+    }
+
+    func testBundledTariffsUseEventDate() throws {
+        let catalog = try PriceCatalog.bundled()
+        let calculator = PriceCalculator(catalog: catalog)
+        let change: Int64 = 1_661_990_400_000 // 2022-09-01 00:00 UTC
+        let event = UsageEvent(
+            key: UsageKey(source: "fixture", sessionID: "test", recordID: "gpt-3"),
+            timestampMilliseconds: change - 1, provider: "openai", model: "davinci",
+            quality: .exact, tokens: TokenCounts(uncachedInput: 1_000_000, output: 1_000_000)
+        )
+        try equal(calculator.estimate(event).total, Money(120, currency: "USD"))
+        try equal(calculator.estimate(event, at: change).total, Money(40, currency: "USD"))
+        try equal(calculator.estimate(event, at: 1_600_000_000_000).missing, ["tariff"])
+
+        let feed = Data("""
+            {"google":{"models":{"gemini-2.5-pro":{"cost":{"input":1.25,"output":10,"cache_read":0.125}}}}}
+            """.utf8)
+        let updated = try ModelsFeed.applying(feed, to: catalog, time: 1_800_000_000_000)
+        try equal(updated.prices.filter { $0.model == "gemini-2.5-pro" },
+                  catalog.prices.filter { $0.model == "gemini-2.5-pro" })
     }
 
     func testRetentionPreventsRestoringExpiredEventsOnReplay() throws {
