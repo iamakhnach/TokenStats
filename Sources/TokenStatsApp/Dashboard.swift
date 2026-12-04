@@ -38,6 +38,8 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
     private let localized: (String, String) -> String
     private let metrics = NSStackView()
     private let chart = CostChart()
+    private let subscriptionChart = SubscriptionChart()
+    private var subscriptionChartHeight: NSLayoutConstraint?
     private let status = NSTextField(labelWithString: "")
     private let hint = NSTextField(wrappingLabelWithString: "")
     private let table = NSTableView()
@@ -111,7 +113,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let layout = NSStackView()
         layout.orientation = .vertical
         layout.alignment = .leading
-        layout.spacing = 14
+        layout.spacing = 12
         layout.translatesAutoresizingMaskIntoConstraints = false
         content.addSubview(layout)
 
@@ -125,7 +127,10 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let version = NSTextField(labelWithString: "v" + AppUpdates.version)
         version.textColor = .secondaryLabelColor
         version.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
-        let heading = NSStackView(views: [title, version, status])
+        let brand = NSImageView(image: NSImage(systemSymbolName: "chart.bar.xaxis", accessibilityDescription: nil) ?? NSImage())
+        brand.symbolConfiguration = .init(pointSize: 23, weight: .semibold)
+        brand.contentTintColor = .controlAccentColor
+        let heading = NSStackView(views: [brand, title, version, status])
         heading.spacing = 14
         heading.alignment = .firstBaseline
         layout.addArrangedSubview(heading)
@@ -150,12 +155,18 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         layout.addArrangedSubview(controls)
 
         metrics.alignment = .centerY
+        metrics.spacing = 10
         metrics.distribution = .fillEqually
         layout.addArrangedSubview(metrics)
         layout.addArrangedSubview(chart)
         let chartHeight = chart.heightAnchor.constraint(equalToConstant: 94)
         chartHeight.priority = .defaultHigh
         chartHeight.isActive = true
+        layout.addArrangedSubview(subscriptionChart)
+        let comparisonHeight = subscriptionChart.heightAnchor.constraint(equalToConstant: 102)
+        comparisonHeight.priority = .defaultHigh
+        comparisonHeight.isActive = true
+        subscriptionChartHeight = comparisonHeight
 
         search.placeholderString = localized("Фильтр по таблице", "Filter table")
         search.delegate = self
@@ -196,14 +207,15 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let scroll = tableScroll
         scroll.hasVerticalScroller = true
         scroll.hasHorizontalScroller = true
-        scroll.borderType = .bezelBorder
+        scroll.borderType = .noBorder
         scroll.documentView = table
         table.delegate = self
         table.dataSource = self
         table.target = self
         table.doubleAction = #selector(inspectRow)
         table.usesAlternatingRowBackgroundColors = true
-        table.rowHeight = 28
+        table.rowHeight = 30
+        table.style = .inset
         table.columnAutoresizingStyle = .noColumnAutoresizing
         table.backgroundColor = .controlBackgroundColor
         layout.addArrangedSubview(scroll)
@@ -221,15 +233,17 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             controls.widthAnchor.constraint(equalTo: layout.widthAnchor),
             metrics.widthAnchor.constraint(equalTo: layout.widthAnchor),
             chart.widthAnchor.constraint(equalTo: layout.widthAnchor),
+            subscriptionChart.widthAnchor.constraint(equalTo: layout.widthAnchor),
             scroll.widthAnchor.constraint(equalTo: layout.widthAnchor),
-            scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 170),
+            scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 104),
             search.widthAnchor.constraint(equalToConstant: 210),
             hint.widthAnchor.constraint(equalTo: layout.widthAnchor)
         ])
         render()
     }
 
-    private func metric(_ label: String, _ amount: String, note: String? = nil) -> NSView {
+    private func metric(_ label: String, _ amount: String, note: String? = nil,
+                        symbol: String = "waveform.path", tint: NSColor = .systemBlue) -> NSView {
         let title = NSTextField(labelWithString: label)
         title.textColor = .secondaryLabelColor
         title.lineBreakMode = .byTruncatingTail
@@ -240,7 +254,13 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         value.toolTip = amount
         value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         value.font = .monospacedDigitSystemFont(ofSize: 21, weight: .medium)
-        let group = NSStackView(views: [title, value])
+        let icon = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? NSImage())
+        icon.symbolConfiguration = .init(pointSize: 13, weight: .semibold)
+        icon.contentTintColor = tint
+        let titleRow = NSStackView(views: [icon, title])
+        titleRow.spacing = 7
+        titleRow.alignment = .centerY
+        let group = MetricCard(views: [titleRow, value])
         if let note {
             let caption = NSTextField(labelWithString: note)
             caption.font = .systemFont(ofSize: 11)
@@ -253,7 +273,7 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         group.orientation = .vertical
         group.alignment = .leading
         group.spacing = 4
-        group.edgeInsets = NSEdgeInsets(top: 6, left: 0, bottom: 6, right: 12)
+        group.edgeInsets = NSEdgeInsets(top: 11, left: 12, bottom: 11, right: 12)
         return group
     }
 
@@ -523,9 +543,9 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             : money(payments?.knownSubtotal)
         [
             metric(localized("Потрачено токенов", "Tokens used"), number(data?.totals.tokens),
-                   note: localized("Событий: ", "Events: ") + number(events)),
-            metric(localized("Столько стоило бы по API", "Estimated API cost"), money(sum?.apiEstimateKnownSubtotal), note: apiNote),
-            metric(localized("Платежи по подпискам", "Subscription payments"), subscriptionValue, note: subscriptionNote)
+                   note: localized("Событий: ", "Events: ") + number(events), symbol: "square.stack.3d.up", tint: .systemPurple),
+            metric(localized("Столько стоило бы по API", "Estimated API cost"), money(sum?.apiEstimateKnownSubtotal), note: apiNote, symbol: "chart.line.uptrend.xyaxis"),
+            metric(localized("Платежи по подпискам", "Subscription payments"), subscriptionValue, note: subscriptionNote, symbol: "creditcard", tint: .systemTeal)
         ].forEach { metrics.addArrangedSubview($0) }
 
         if let prior = data?.previous, let sum, tabs.selectedSegment == 0 {
@@ -673,6 +693,16 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             }
         }
         filtered = visibleIndices.map { rows[$0] }
+        let comparisons = data?.finance?.serviceComparisons ?? []
+        let chartEntries = tabs.selectedSegment == 2 && subscriptionView.indexOfSelectedItem == 0
+            ? visibleIndices.prefix(3).compactMap { comparisons.indices.contains($0) ? comparisons[$0] : nil }
+            : []
+        subscriptionChart.isHidden = chartEntries.isEmpty
+        subscriptionChart.update(chartEntries,
+                                 title: localized("Подписка и API", "Subscription and API"),
+                                 apiLabel: localized("Оценка API", "API estimate"),
+                                 paymentLabel: localized("Платежи", "Payments"))
+        subscriptionChartHeight?.constant = subscriptionChart.preferredHeight
         table.reloadData()
         inspect.isEnabled = table.selectedRow >= 0
     }
@@ -715,7 +745,12 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
                     completion(false)
                     return
                 }
-                do { try self.capture(to: folder.appendingPathComponent("subscriptions-light.png")) }
+                do {
+                    try self.capture(to: folder.appendingPathComponent("subscriptions-light.png"))
+                    NSApp.appearance = NSAppearance(named: .darkAqua)
+                    window.appearance = NSApp.appearance
+                    try self.capture(to: folder.appendingPathComponent("subscriptions-dark.png"))
+                }
                 catch { completion(false); return }
             }
             self.model.history(range: self.range, page: 1, search: "") { result in

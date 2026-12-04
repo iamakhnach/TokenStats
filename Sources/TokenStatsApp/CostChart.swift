@@ -30,6 +30,8 @@ final class CostChart: NSView {
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
         guard !values.isEmpty, let interval, interval.until > interval.from else { return }
+        drawDashboardCard(bounds)
+        let inset: CGFloat = 15
         let terminal = values.reduce(Decimal.zero) { $0 + $1.money.amount.value }
         let title: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: NSColor.secondaryLabelColor
@@ -38,7 +40,7 @@ final class CostChart: NSView {
         style.lineBreakMode = .byTruncatingTail
         let text = NSAttributedString(string: label,
                                       attributes: title.merging([.paragraphStyle: style]) { _, new in new })
-        text.draw(in: NSRect(x: 0, y: bounds.maxY - 17, width: bounds.width, height: 17))
+        text.draw(in: NSRect(x: inset, y: bounds.maxY - 24, width: max(0, bounds.width - inset * 2), height: 17))
 
         let from = Date(timeIntervalSince1970: Double(interval.from) / 1000)
         let through = Date(timeIntervalSince1970: Double(interval.until - 1) / 1000)
@@ -46,9 +48,9 @@ final class CostChart: NSView {
             + " – " + through.formatted(date: .numeric, time: .omitted)
         let range = NSAttributedString(string: dates, attributes: title)
         let rangeWidth = ceil(range.size().width)
-        range.draw(in: NSRect(x: max(0, bounds.width - rangeWidth), y: 1, width: rangeWidth, height: 17))
+        range.draw(in: NSRect(x: max(0, bounds.width - rangeWidth - inset), y: 6, width: rangeWidth, height: 17))
 
-        let graph = NSRect(x: 1, y: 28, width: max(1, bounds.width - 2), height: max(1, bounds.height - 51))
+        let graph = NSRect(x: inset, y: 29, width: max(1, bounds.width - inset * 2), height: max(1, bounds.height - 57))
         NSColor.separatorColor.setStroke()
         for level in 0...2 {
             let y = graph.minY + graph.height * CGFloat(level) / 2
@@ -71,7 +73,7 @@ final class CostChart: NSView {
             NSColor.secondaryLabelColor.setStroke()
             rule.stroke()
             NSAttributedString(string: feeLabel + " · " + money(fee), attributes: title)
-                .draw(in: NSRect(x: 0, y: 1, width: max(0, bounds.width - rangeWidth - 12), height: 17))
+                .draw(in: NSRect(x: inset, y: 6, width: max(0, bounds.width - rangeWidth - inset * 3), height: 17))
         }
 
         let line = NSBezierPath()
@@ -92,6 +94,12 @@ final class CostChart: NSView {
         }
         let endY = graph.minY + graph.height * (scale > 0 ? CGFloat(accumulated / scale) : 0)
         line.line(to: NSPoint(x: graph.maxX, y: endY))
+        if let area = line.copy() as? NSBezierPath {
+            area.line(to: NSPoint(x: graph.maxX, y: graph.minY))
+            area.close()
+            NSColor.controlAccentColor.withAlphaComponent(0.12).setFill()
+            area.fill()
+        }
         NSColor.controlAccentColor.setStroke()
         line.stroke()
     }
