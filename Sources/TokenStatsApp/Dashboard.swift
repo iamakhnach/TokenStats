@@ -1,0 +1,750 @@
+import AppKit
+import TokenStatsCore
+
+private final class DashboardBackground: NSView {
+    override var isOpaque: Bool { true }
+    override func draw(_ dirtyRect: NSRect) {
+        NSColor.windowBackgroundColor.setFill()
+        dirtyRect.fill()
+    }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}
+
+private final class ReadableHeaderCell: NSTableHeaderCell {
+    override func draw(withFrame frame: NSRect, in controlView: NSView) {
+        controlView.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.controlBackgroundColor.setFill()
+            frame.fill()
+            NSColor.separatorColor.setFill()
+            NSRect(x: frame.maxX - 1, y: frame.minY + 4, width: 1, height: max(0, frame.height - 8)).fill()
+            let style = NSMutableParagraphStyle()
+            style.lineBreakMode = .byTruncatingTail
+            let title = NSAttributedString(string: stringValue, attributes: [
+                .font: NSFont.systemFont(ofSize: 11, weight: .medium),
+                .foregroundColor: NSColor.labelColor, .paragraphStyle: style
+            ])
+            let height = title.size().height
+            title.draw(in: NSRect(x: frame.minX + 8, y: frame.midY - height / 2,
+                                  width: max(0, frame.width - 22), height: height))
+        }
+    }
+}
+
+final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate, NSSearchFieldDelegate {
+    private let model: AppModel
+    private let localized: (String, String) -> String
+    private let metrics = NSStackView()
+    private let chart = CostChart()
+    private let status = NSTextField(labelWithString: "")
+    private let hint = NSTextField(wrappingLabelWithString: "")
+    private let table = NSTableView()
+    private let tableScroll = NSScrollView()
+    private var preferredWidths: [CGFloat] = []
+    private var settledStatus = ""
+    private let search = NSSearchField()
+    private let tabs: NSSegmentedControl
+    private let period = NSPopUpButton()
+    private let pageBack = NSButton()
+    private let pageNext = NSButton()
+    private let pageNumber = NSTextField(labelWithString: "")
+    private let pages = NSStackView()
+    private var page = 0
+    private var visibleHistory: [UsageEvent]?
+    private var historyHasNext: Bool?
+    private var historyRevision = 0
+    private var historyDebounce: DispatchWorkItem?
+    private var data: ViewSnapshot?
+    private var rows: [[String]] = []
+    private var filtered: [[String]] = []
+    private var visibleIndices: [Int] = []
+    private let inspect = NSButton()
+    private let comparison = NSButton()
+    private let grouping = NSPopUpButton()
+    private var overviewRows: [(key: String, value: CostSummary)] = []
+    private var custom: UsageRange?
+    private var lastPreset = 1
+    private var lastPeriodIndex = 1
+    private var revision = 0
+    private var loading = false
+    private var refreshPending = false
+
+    var released: (() -> Void)?
+    var actions: (() -> Void)?
+    var onLoaded: ((Bool) -> Void)?
+    var range: UsageRange {
+        if period.indexOfSelectedItem == 4, let custom { return custom }
+        if lastPreset == 3 { return .year() }
+        return .latest([1, 7, 30][lastPreset])
+    }
+
+    init(model: AppModel, localized: @escaping (String, String) -> String) {
+        self.model = model
+        self.localized = localized
+        tabs = NSSegmentedControl(labels: [
+            localized("Обзор", "Overview"), localized("Использование", "Usage"),
+            localized("Подписки", "Subscriptions"), localized("Тарифы", "Prices")
+        ], trackingMode: .selectOne, target: nil, action: nil)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 940, height: 610),
+                              styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                              backing: .buffered, defer: false)
+        super.init(window: window)
+        window.title = "TokenStats " + AppUpdates.version
+        window.minSize = NSSize(width: 690, height: 505)
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        window.center()
+        window.setFrameAutosaveName("TokenStatsDashboard")
+        window.contentView = DashboardBackground(frame: window.contentView?.bounds ?? .zero)
+        makeContent()
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    private func makeContent() {
+        guard let content = window?.contentView else { return }
+        let layout = NSStackView()
+        layout.orientation = .vertical
+        layout.alignment = .leading
+        layout.spacing = 14
+        layout.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(layout)
+
+        let title = NSTextField(labelWithString: "TokenStats")
+        title.font = .systemFont(ofSize: 28, weight: .semibold)
+        status.textColor = .secondaryLabelColor
+        status.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        status.font = .systemFont(ofSize: 12)
+        status.lineBreakMode = .byTruncatingTail
+        status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let version = NSTextField(labelWithString: "v" + AppUpdates.version)
+        version.textColor = .secondaryLabelColor
+        version.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+        let heading = NSStackView(views: [title, version, status])
+        heading.spacing = 14
+        heading.alignment = .firstBaseline
+        layout.addArrangedSubview(heading)
+
+        tabs.target = self
+        tabs.action = #selector(changeView)
+        tabs.selectedSegment = 0
+        period.addItems(withTitles: [
+            localized("Сегодня", "Today"), localized("7 дней", "7 days"), localized("30 дней", "30 days"),
+            localized("Последний год", "Last year"), localized("Выбрать даты…", "Custom dates…")
+        ])
+        period.target = self
+        period.action = #selector(changePeriod)
+        period.selectItem(at: 1)
+        let settings = NSButton(title: localized("Действия", "Actions"), target: self, action: #selector(openActions))
+        settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: settings.title)
+        settings.imagePosition = .imageLeading
+        let space = NSView()
+        space.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let controls = NSStackView(views: [tabs, space, period, settings])
+        controls.spacing = 10
+        layout.addArrangedSubview(controls)
+
+        metrics.alignment = .centerY
+        metrics.distribution = .fillEqually
+        layout.addArrangedSubview(metrics)
+        layout.addArrangedSubview(chart)
+        let chartHeight = chart.heightAnchor.constraint(equalToConstant: 94)
+        chartHeight.priority = .defaultHigh
+        chartHeight.isActive = true
+
+        search.placeholderString = localized("Фильтр по таблице", "Filter table")
+        search.delegate = self
+        search.sendsSearchStringImmediately = true
+        inspect.title = localized("Детали", "Details")
+        inspect.target = self
+        inspect.action = #selector(inspectRow)
+        inspect.isEnabled = false
+        comparison.setButtonType(.switch)
+        comparison.title = localized("Сравнить период", "Compare period")
+        comparison.target = self
+        comparison.action = #selector(compareChanged)
+        grouping.addItems(withTitles: [
+            localized("Инструменты", "Tools"), localized("Провайдеры", "Providers"),
+            localized("Модели", "Models"), localized("Проекты", "Projects"), localized("Дни (UTC)", "Days (UTC)")
+        ])
+        grouping.target = self
+        grouping.action = #selector(changeGrouping)
+        let filters = NSStackView(views: [search, inspect, comparison, grouping])
+        filters.spacing = 10
+        layout.addArrangedSubview(filters)
+        pages.spacing = 8
+        pageBack.title = localized("Назад", "Previous")
+        pageNext.title = localized("Дальше", "Next")
+        pageBack.target = self; pageBack.action = #selector(previousPage)
+        pageNext.target = self; pageNext.action = #selector(nextPage)
+        pageNumber.textColor = .secondaryLabelColor
+        [pageBack, pageNumber, pageNext].forEach { pages.addArrangedSubview($0) }
+
+        let scroll = tableScroll
+        scroll.hasVerticalScroller = true
+        scroll.hasHorizontalScroller = true
+        scroll.borderType = .bezelBorder
+        scroll.documentView = table
+        table.delegate = self
+        table.dataSource = self
+        table.target = self
+        table.doubleAction = #selector(inspectRow)
+        table.usesAlternatingRowBackgroundColors = true
+        table.rowHeight = 28
+        table.columnAutoresizingStyle = .noColumnAutoresizing
+        table.backgroundColor = .controlBackgroundColor
+        layout.addArrangedSubview(scroll)
+        layout.addArrangedSubview(pages)
+        hint.textColor = .secondaryLabelColor
+        hint.font = .systemFont(ofSize: 12)
+        layout.addArrangedSubview(hint)
+
+        NSLayoutConstraint.activate([
+            layout.topAnchor.constraint(equalTo: content.topAnchor, constant: 22),
+            layout.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+            layout.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+            layout.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
+            heading.widthAnchor.constraint(equalTo: layout.widthAnchor),
+            controls.widthAnchor.constraint(equalTo: layout.widthAnchor),
+            metrics.widthAnchor.constraint(equalTo: layout.widthAnchor),
+            chart.widthAnchor.constraint(equalTo: layout.widthAnchor),
+            scroll.widthAnchor.constraint(equalTo: layout.widthAnchor),
+            scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: 170),
+            search.widthAnchor.constraint(equalToConstant: 210),
+            hint.widthAnchor.constraint(equalTo: layout.widthAnchor)
+        ])
+        render()
+    }
+
+    private func metric(_ label: String, _ amount: String) -> NSView {
+        let title = NSTextField(labelWithString: label)
+        title.textColor = .secondaryLabelColor
+        title.lineBreakMode = .byTruncatingTail
+        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        title.font = .systemFont(ofSize: 12)
+        let value = NSTextField(labelWithString: amount)
+        value.lineBreakMode = .byTruncatingTail
+        value.toolTip = amount
+        value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        value.font = .monospacedDigitSystemFont(ofSize: 21, weight: .medium)
+        let group = NSStackView(views: [title, value])
+        group.orientation = .vertical
+        group.alignment = .leading
+        group.spacing = 4
+        group.edgeInsets = NSEdgeInsets(top: 6, left: 0, bottom: 6, right: 12)
+        return group
+    }
+
+    func reload() {
+        guard !loading else { refreshPending = true; return }
+        loading = true
+        revision += 1
+        let request = revision
+        status.stringValue = localized("Загрузка…", "Loading…")
+        model.snapshot(range: range, compare: comparison.state == .on) { [weak self] result in
+            guard let self, revision == request else { return }
+            loading = false
+            switch result {
+            case .success(let value):
+                data = value
+                status.stringValue = settledStatus.isEmpty ? localized("Данные загружены", "Data loaded") : settledStatus
+                if tabs.selectedSegment == 1, page != 0 || !search.stringValue.isEmpty { loadHistory() }
+                render()
+                onLoaded?(true)
+            case .failure:
+                status.stringValue = localized("Не удалось прочитать локальные данные", "Unable to read local data")
+                onLoaded?(false)
+            }
+            if refreshPending {
+                refreshPending = false
+                reload()
+            }
+        }
+    }
+
+    func updateStatus(_ value: String) {
+        settledStatus = value
+        status.stringValue = value
+        status.toolTip = value
+    }
+
+    @objc private func changeView() {
+        search.stringValue = ""
+        resetHistory()
+        table.sortDescriptors = []
+        render()
+    }
+
+    @objc private func compareChanged() { reload() }
+    @objc private func changeGrouping() {
+        table.sortDescriptors = []
+        render()
+    }
+
+    @objc private func changePeriod() {
+        if period.indexOfSelectedItem < 4 {
+            lastPreset = max(0, period.indexOfSelectedItem)
+            lastPeriodIndex = lastPreset
+            resetHistory()
+            reload()
+            return
+        }
+        guard let window else { return }
+        let from = NSDatePicker()
+        let through = NSDatePicker()
+        from.datePickerElements = [.yearMonthDay]
+        through.datePickerElements = [.yearMonthDay]
+        let current = custom ?? .latest(7)
+        from.dateValue = Date(timeIntervalSince1970: Double(current.from) / 1000)
+        through.dateValue = Date(timeIntervalSince1970: Double(current.until - 1) / 1000)
+        let form = NSGridView(views: [
+            [NSTextField(labelWithString: localized("С", "From")), from],
+            [NSTextField(labelWithString: localized("По включительно", "Through")), through]
+        ])
+        form.rowSpacing = 8
+        form.columnSpacing = 10
+        let alert = NSAlert()
+        alert.messageText = localized("Выбрать период", "Choose date range")
+        form.frame.size = form.fittingSize
+        alert.accessoryView = form
+        alert.addButton(withTitle: localized("Применить", "Apply"))
+        alert.addButton(withTitle: localized("Отмена", "Cancel"))
+        alert.beginSheetModal(for: window) { [weak self] answer in
+            guard let self else { return }
+            let calendar = Calendar.current
+            let begin = calendar.startOfDay(for: from.dateValue)
+            let final = calendar.startOfDay(for: through.dateValue)
+            guard answer == .alertFirstButtonReturn, let end = calendar.date(byAdding: .day, value: 1, to: final),
+                  begin < end, milliseconds(begin) >= 0 else {
+                self.period.selectItem(at: self.lastPeriodIndex)
+                if answer == .alertFirstButtonReturn {
+                    DispatchQueue.main.async {
+                        self.showDetails(self.localized("Проверьте даты", "Check the selected dates"), lines: [])
+                    }
+                }
+                return
+            }
+            self.lastPeriodIndex = 4
+            self.custom = UsageRange(from: milliseconds(begin), until: milliseconds(end))
+            self.resetHistory()
+            self.reload()
+        }
+    }
+    @objc private func openActions() { actions?() }
+    func controlTextDidChange(_ obj: Notification) {
+        guard tabs.selectedSegment == 1 else { applyFilter(); return }
+        resetHistory()
+        let work = DispatchWorkItem { [weak self] in self?.loadHistory() }
+        historyDebounce = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(230), execute: work)
+    }
+
+    private func resetHistory() {
+        historyRevision += 1
+        historyDebounce?.cancel()
+        page = 0
+        visibleHistory = nil
+        historyHasNext = nil
+    }
+
+    @objc private func previousPage() {
+        guard page > 0 else { return }
+        page -= 1
+        loadHistory()
+    }
+
+    @objc private func nextPage() {
+        guard historyHasNext ?? data?.hasMoreEvents ?? false else { return }
+        page += 1
+        loadHistory()
+    }
+
+    private func loadHistory() {
+        historyRevision += 1
+        let request = historyRevision
+        pageBack.isEnabled = false
+        pageNext.isEnabled = false
+        model.history(range: range, page: page, search: search.stringValue) { [weak self] result in
+            guard let self, self.historyRevision == request, self.tabs.selectedSegment == 1 else { return }
+            if case let .success(value) = result {
+                self.visibleHistory = value.events
+                self.historyHasNext = value.hasNext
+            } else {
+                self.visibleHistory = []
+                self.historyHasNext = false
+            }
+            self.render()
+        }
+    }
+
+    private var usageRows: [UsageEvent] { visibleHistory ?? data?.events ?? [] }
+    func windowWillClose(_ notification: Notification) { released?() }
+
+    private func render() {
+        rows = []
+        let sum = data?.finance
+        chart.update(report: sum, label: localized("Накопленный известный эквивалент API", "Cumulative known API equivalent"),
+                     feeLabel: localized("Активные подписки", "Active subscriptions"))
+        grouping.isHidden = tabs.selectedSegment != 0
+        pages.isHidden = tabs.selectedSegment != 1
+        pageBack.isEnabled = page > 0
+        pageNext.isEnabled = historyHasNext ?? data?.hasMoreEvents ?? false
+        pageNumber.stringValue = localized("Страница ", "Page ") + String(page + 1)
+        chart.isHidden = tabs.selectedSegment != 0 || !chart.hasValues
+        for view in metrics.arrangedSubviews { metrics.removeArrangedSubview(view); view.removeFromSuperview() }
+        [
+            metric(localized("Токены", "Tokens"), number(data?.totals.tokens)),
+            metric(localized("События", "Events"), number(data?.totals.events)),
+            metric(localized("Стоимость подписок", "Subscription fees"), money(sum?.activeSubscriptionKnownSubtotal)),
+            metric(localized("Эквивалент подписки", "Subscription equivalent"), money(sum?.subscription.knownSubtotal))
+        ].forEach { metrics.addArrangedSubview($0) }
+
+        if let prior = data?.previous, let sum, tabs.selectedSegment == 0 {
+            let previousCount = prior.bySource.values.reduce(0) { $0 + $1.events }
+            let thisCount = sum.bySource.values.reduce(0) { $0 + $1.events }
+            let difference = Int64(thisCount - previousCount)
+            metrics.addArrangedSubview(metric(localized("Изменение числа событий", "Change in events"),
+                                               (difference > 0 ? "+" : "") + number(difference)))
+        }
+        let columns: [(String, CGFloat)]
+        switch tabs.selectedSegment {
+        case 1:
+            columns = [(localized("Дата", "Time"), 142), (localized("Источник", "Source"), 90),
+                       (localized("Модель", "Model"), 182), (localized("Вход", "Input"), 86),
+                       (localized("Выход", "Output"), 86), (localized("Кэш", "Cache read"), 86),
+                       (localized("Проект", "Project"), 150)]
+            rows = usageRows.map { event in
+                [Date(timeIntervalSince1970: Double(event.timestampMilliseconds) / 1000)
+                    .formatted(date: .numeric, time: .omitted), event.key.source, event.model ?? "—",
+                 number(event.tokens.uncachedInput), number(event.tokens.output), number(event.tokens.cacheRead),
+                 event.project.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "—"]
+            }
+            hint.stringValue = localized("Поиск по всему периоду. Экспорт включает все события в диапазоне.",
+                                         "Search covers the full range. Exports include every event in the range.")
+        case 2:
+            columns = [(localized("Сервис", "Service"), 150), (localized("План", "Plan"), 110),
+                       (localized("Платёж", "Fee"), 120), (localized("Эквивалент API", "API equivalent"), 138),
+                       (localized("Разница", "Difference"), 120), (localized("Следующий платёж", "Next payment"), 150)]
+            rows = data?.profile.subscriptions.map { plan in
+                let summary = sum?.activeSubscriptions.first { $0.id == plan.id }
+                return [plan.service, plan.plan, money(summary?.estimatedFee), money(summary?.equivalent.knownSubtotal),
+                        money(summary?.difference), summary?.nextPayment.map { date($0) } ?? "—"]
+            } ?? []
+            hint.stringValue = localized("Выберите подписку для просмотра, изменения цены или даты окончания.",
+                                         "Select a subscription to view it, revise its fee or set an end date.")
+        case 3:
+            columns = [(localized("Провайдер", "Provider"), 115), (localized("Модель", "Model"), 220),
+                       (localized("Вход / 1 млн", "Input / 1M"), 105), (localized("Выход / 1 млн", "Output / 1M"), 112),
+                       (localized("Кэш / 1 млн", "Cache / 1M"), 105), (localized("Источник", "Source"), 160)]
+            rows = data?.prices.map { price in
+                let base = price.tiers.first?.rates ?? [:]
+                func rate(_ key: BillingUnit) -> String {
+                    guard let priceRate = base[key.rawValue] else { return "—" }
+                    let value = priceRate.amount.value * 1_000_000 / Decimal(priceRate.units)
+                    return money(Money(value, currency: price.currency))
+                }
+                return [price.provider, price.model, rate(.input), rate(.output), rate(.cacheRead),
+                        URL(string: price.source)?.host ?? price.source]
+            } ?? []
+            hint.stringValue = localized("Стандартные ставки. Полную историю и границы контекста хранит локальный каталог.",
+                                         "Standard rates. The local catalog retains version history and context tiers.")
+        default:
+            let groups: [String: CostSummary]?
+            let title: String
+            switch grouping.indexOfSelectedItem {
+            case 1: groups = sum?.byProvider; title = localized("Провайдер", "Provider")
+            case 2: groups = sum?.byModel; title = localized("Модель", "Model")
+            case 3: groups = sum?.byProject; title = localized("Проект", "Project")
+            case 4: groups = sum?.byUTCDay; title = localized("День (UTC)", "Day (UTC)")
+            default: groups = sum?.bySource; title = localized("Инструмент", "Tool")
+            }
+            columns = [(title, 190), (localized("События", "Events"), 125),
+                       (localized("Известный эквивалент API", "Known API equivalent"), 235),
+                       (localized("Без полной оценки", "Missing full estimate"), 170)]
+            overviewRows = (groups ?? [:]).sorted { $0.key < $1.key }
+            rows = overviewRows.map { key, value in
+                [key.isEmpty ? "—" : key, number(Int64(value.events)), money(value.knownSubtotal), number(Int64(value.missing))]
+            }
+            hint.stringValue = localized("Эквивалент API — оценка по тарифам. Подтверждённые расходы API: ",
+                                         "API equivalent uses published prices. Confirmed API charges: ")
+                + money(sum?.confirmedAPIKnownSubtotal)
+            if let billing = sum?.importedBillingBySource["cursor"], let amount = billing.knownSubtotal {
+                hint.stringValue += " · " + localized("Биллинг Cursor", "Cursor billing") + " " + money(amount)
+            }
+        }
+        preferredWidths = columns.map(\.1)
+        for column in table.tableColumns { table.removeTableColumn(column) }
+        for (index, item) in columns.enumerated() {
+            let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(String(index)))
+            column.headerCell = ReadableHeaderCell(textCell: item.0)
+            column.title = item.0
+            column.sortDescriptorPrototype = NSSortDescriptor(key: String(index), ascending: true)
+            column.width = item.1
+            column.minWidth = 53
+            column.headerToolTip = item.0
+            table.addTableColumn(column)
+        }
+        fitColumns()
+        applyFilter()
+    }
+
+    func windowDidResize(_ notification: Notification) { fitColumns() }
+
+    private func fitColumns() {
+        let available = tableScroll.contentSize.width
+        let reserved = CGFloat(max(0, preferredWidths.count - 1)) * table.intercellSpacing.width
+        let ideal = preferredWidths.reduce(0, +)
+        guard available > reserved, ideal > 0 else { return }
+        let scale = (available - reserved - 2) / ideal
+        for (index, column) in table.tableColumns.enumerated() where preferredWidths.indices.contains(index) {
+            column.width = max(column.minWidth, floor(preferredWidths[index] * scale))
+        }
+    }
+
+    private func applyFilter() {
+        let query = search.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        visibleIndices = rows.indices.filter { index in
+            guard !query.isEmpty, tabs.selectedSegment != 1 else { return true }
+            let terms = query.split(whereSeparator: \.isWhitespace)
+            return terms.allSatisfy { term in rows[index].contains { $0.localizedCaseInsensitiveContains(term) } }
+        }
+        if let sort = table.sortDescriptors.first, let key = sort.key, let column = Int(key) {
+            visibleIndices.sort { left, right in
+                let order = rows[left][column].localizedStandardCompare(rows[right][column])
+                if order == .orderedSame { return left < right }
+                return sort.ascending ? order == .orderedAscending : order == .orderedDescending
+            }
+        }
+        filtered = visibleIndices.map { rows[$0] }
+        table.reloadData()
+        inspect.isEnabled = table.selectedRow >= 0
+    }
+
+    func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
+        tableView.deselectAll(nil)
+        applyFilter()
+    }
+
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        inspect.isEnabled = table.selectedRow >= 0
+    }
+
+    private func editors() -> FinanceEditors? {
+        guard let window else { return nil }
+        return FinanceEditors(model: model, window: window, translate: localized, changed: { [weak self] in self?.reload() })
+    }
+
+    func verifyYear(folder: URL, completion: @escaping (Bool) -> Void) {
+        period.selectItem(at: 3)
+        lastPreset = 3
+        lastPeriodIndex = 3
+        guard let window else { completion(false); return }
+        window.setContentSize(NSSize(width: 690, height: 505))
+        NSApp.appearance = NSAppearance(named: .aqua)
+        window.appearance = NSApp.appearance
+        window.makeFirstResponder(nil)
+        model.snapshot(range: range, compare: false) { [weak self] result in
+            guard let self, case let .success(snapshot) = result, snapshot.totals.events == 502,
+                  snapshot.events.count == 500, snapshot.hasMoreEvents
+            else { completion(false); return }
+            self.data = snapshot
+            self.render()
+            do { try self.capture(to: folder.appendingPathComponent("overview-light.png")) }
+            catch { completion(false); return }
+            self.model.history(range: self.range, page: 1, search: "") { result in
+                guard case let .success(page) = result, page.events.count == 2, !page.hasNext,
+                      page.events.contains(where: { $0.key.recordID == "six-months" }) else { completion(false); return }
+                self.tabs.selectedSegment = 1
+                self.visibleHistory = page.events
+                self.historyHasNext = false
+                self.page = 1
+                NSApp.appearance = NSAppearance(named: .darkAqua)
+                window.appearance = NSApp.appearance
+                self.render()
+                do { try self.capture(to: folder.appendingPathComponent("history-dark.png")) }
+                catch { completion(false); return }
+                completion(true)
+            }
+        }
+    }
+
+    private func capture(to url: URL) throws {
+        guard let content = window?.contentView else { throw CocoaError(.fileWriteUnknown) }
+        content.layoutSubtreeIfNeeded()
+        fitColumns()
+        guard let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        content.effectiveAppearance.performAsCurrentDrawingAppearance {
+            content.cacheDisplay(in: content.bounds, to: bitmap)
+        }
+        guard let png = bitmap.representation(using: .png, properties: [:]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        try png.write(to: url)
+    }
+
+    func verifyEditorSheets(_ completion: @escaping (Bool) -> Void) {
+        let forms: [() -> Void] = [addSubscription, addTariff, addRate, changeCurrency]
+        func step(_ index: Int) {
+            guard forms.indices.contains(index) else { completion(true); return }
+            forms[index]()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                guard let window = self?.window, let sheet = window.attachedSheet else {
+                    completion(false)
+                    return
+                }
+                window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { step(index + 1) }
+            }
+        }
+        step(0)
+    }
+
+    func addSubscription() { editors()?.subscription(currency: data?.currency ?? "USD") }
+    func addTariff() { editors()?.tariff() }
+    func addRate() { editors()?.exchange() }
+    func changeCurrency() { editors()?.reportingCurrency(data?.currency ?? "USD") }
+
+    @objc private func inspectRow() {
+        let selection = table.selectedRow
+        guard let data, visibleIndices.indices.contains(selection) else { return }
+        let index = visibleIndices[selection]
+        switch tabs.selectedSegment {
+        case 1:
+            guard usageRows.indices.contains(index) else { return }
+            let event = usageRows[index]
+            let estimate = data.calculator.estimate(event)
+            let tokens = event.tokens
+            var lines = [
+                localized("Дата и время", "Date and time") + " · " + date(event.timestampMilliseconds),
+                localized("Источник", "Source") + " · " + event.key.source,
+                localized("Модель", "Model") + " · " + (event.model ?? "—"),
+                localized("Режим оплаты", "Funding") + " · " + localizedFunding(event.funding),
+                localized("Обычный вход", "Uncached input") + " · " + number(tokens.uncachedInput),
+                localized("Выход", "Output") + " · " + number(tokens.output),
+                localized("Рассуждения входят в выход", "Reasoning included in output") + " · " + number(tokens.reasoning),
+                localized("Чтение кэша", "Cache read") + " · " + number(tokens.cacheRead),
+                localized("Запись кэша", "Cache write") + " · " + number(tokens.cacheWrite),
+                localized("Известный эквивалент API", "Known API equivalent") + " · " + money(estimate.knownSubtotal)
+            ]
+            if let reported = tokens.reportedInput {
+                lines.append(localized("Вход по журналу, кэш не отделён", "Reported input, cache overlap unknown")
+                             + " · " + number(reported))
+            }
+            if let billed = event.billingAmount {
+                lines.append(localized("Сумма из выгрузки биллинга", "Amount from billing export") + " · " + money(billed))
+            }
+            lines += estimate.lines.map { $0.unit.rawValue + " · " + number($0.quantity) + " · " + money($0.charge) }
+            if !estimate.missing.isEmpty {
+                lines.append(localized("Нет полной оценки", "Missing full estimate") + " · " + estimate.missing.joined(separator: ", "))
+            }
+            showDetails(localized("Расчёт события", "Event cost"), lines: lines)
+        case 2:
+            guard data.profile.subscriptions.indices.contains(index) else { return }
+            let plan = data.profile.subscriptions[index]
+            let summary = data.finance?.activeSubscriptions.first { $0.id == plan.id }
+            var lines = [localized("Начало", "Start") + " · " + date(plan.start),
+                         localized("Окончание", "End") + " · " + (plan.end.map { date($0) } ?? "—"),
+                         localized("Источники", "Sources") + " · " + plan.sources.joined(separator: ", "),
+                         localized("Прогноз до платежа", "Projected API equivalent") + " · " + money(summary?.projectedEquivalent),
+                         localized("Переломная сумма", "Break-even amount") + " · " + money(summary?.breakEvenEquivalent),
+                         localized("История цены", "Payment history")]
+            lines += plan.prices.sorted { $0.effectiveAt > $1.effectiveAt }.map { date($0.effectiveAt) + " · " + money($0.price) }
+            showDetails(plan.service + " · " + plan.plan, lines: lines, edit: { [weak self] in
+                self?.editors()?.subscription(plan, currency: data.currency)
+            }, stop: { [weak self] in self?.editors()?.stop(plan) })
+        case 3:
+            guard data.prices.indices.contains(index) else { return }
+            let price = data.prices[index]
+            let versions = data.history.filter { $0.provider == price.provider && $0.model == price.model }
+                .sorted { $0.effectiveAt > $1.effectiveAt }
+            var lines: [String] = []
+            for version in versions {
+                lines.append(date(version.effectiveAt) + " · " + version.currency + " · " + version.source)
+                for tier in version.tiers {
+                    let rates = tier.rates.sorted { $0.key < $1.key }.map { key, rate in
+                        key + " " + money(Money(rate.amount.value, currency: version.currency)) + " / " + number(rate.units)
+                    }
+                    lines.append("≥ " + number(tier.minimumInput) + " · " + rates.joined(separator: " · "))
+                }
+                lines.append("")
+            }
+            showDetails(price.provider + " · " + price.model, lines: lines,
+                        edit: { [weak self] in self?.editors()?.tariff(price) })
+        default:
+            guard overviewRows.indices.contains(index) else { return }
+            let (source, summary) = overviewRows[index]
+            showDetails(source, lines: [
+                localized("События", "Events") + " · " + number(Int64(summary.events)),
+                localized("Известный эквивалент API", "Known API equivalent") + " · " + money(summary.knownSubtotal),
+                localized("Экономия на кэше", "Cache savings") + " · " + money(summary.knownCacheSavings),
+                localized("События с неполной оценкой", "Events with missing prices") + " · " + number(Int64(summary.missing)),
+                localized("С неполными или расчётными данными", "Partial or estimated evidence") + " · " + number(Int64(summary.partialEvidence))
+            ])
+        }
+    }
+
+    private func showDetails(_ title: String, lines: [String], edit: (() -> Void)? = nil, stop: (() -> Void)? = nil) {
+        guard let window else { return }
+        let alert = NSAlert()
+        alert.messageText = title
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 495, height: 225))
+        let text = NSTextView(frame: scroll.bounds)
+        text.isEditable = false
+        text.isSelectable = true
+        text.isRichText = false
+        text.font = .systemFont(ofSize: 13)
+        text.textContainerInset = NSSize(width: 8, height: 7)
+        text.string = lines.joined(separator: "\n")
+        text.autoresizingMask = [.width]
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        scroll.documentView = text
+        alert.accessoryView = scroll
+        alert.addButton(withTitle: localized("Закрыть", "Close"))
+        if edit != nil { alert.addButton(withTitle: localized("Изменить…", "Edit…")) }
+        if stop != nil { alert.addButton(withTitle: localized("Завершить…", "End…")) }
+        alert.beginSheetModal(for: window) { answer in
+            if answer == .alertSecondButtonReturn { DispatchQueue.main.async { edit?() } }
+            if answer == .alertThirdButtonReturn { DispatchQueue.main.async { stop?() } }
+        }
+    }
+
+    private func date(_ milliseconds: Int64) -> String {
+        Date(timeIntervalSince1970: Double(milliseconds) / 1000).formatted(date: .abbreviated, time: .shortened)
+    }
+
+    private func localizedFunding(_ value: Funding) -> String {
+        switch value {
+        case .subscription: return localized("Подписка", "Subscription")
+        case .api: return "API"
+        case .free: return localized("Бесплатно", "Free")
+        case .unknown: return localized("Неизвестно", "Unknown")
+        }
+    }
+
+    func numberOfRows(in tableView: NSTableView) -> Int { filtered.count }
+
+    func tableView(_ tableView: NSTableView, viewFor column: NSTableColumn?, row: Int) -> NSView? {
+        guard let column, let index = Int(column.identifier.rawValue),
+              filtered.indices.contains(row), filtered[row].indices.contains(index) else { return nil }
+        let identifier = NSUserInterfaceItemIdentifier("cell")
+        let view = tableView.makeView(withIdentifier: identifier, owner: self) as? NSTextField
+            ?? NSTextField(labelWithString: "")
+        view.identifier = identifier
+        view.lineBreakMode = .byTruncatingTail
+        view.stringValue = filtered[row][index]
+        view.toolTip = view.stringValue
+        return view
+    }
+}
+
+func number(_ value: Int64?) -> String { value?.formatted() ?? "—" }
+
+func money(_ value: Money?) -> String {
+    guard let value else { return "—" }
+    return value.amount.value.formatted(.number.precision(.fractionLength(2...5))) + " " + value.currency
+}

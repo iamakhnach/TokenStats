@@ -1,0 +1,463 @@
+{
+  "format": 1,
+  "prices": [
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-astra",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.1-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.1-terra",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.05",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-terra",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.4-mini",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "scope": "Standard short-context text. Cache-write duration and other service tiers require a separate tariff.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.75",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "4.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.075",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "scope": "Standard Claude API text. Geographic and service-tier multipliers excluded.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "3",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "cacheWrite5m": {
+              "amount": "3.75",
+              "units": 1000000
+            },
+            "cacheWrite1h": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "webSearch": {
+              "amount": "10",
+              "units": 1000
+            },
+            "webFetch": {
+              "amount": "0",
+              "units": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "google",
+      "model": "gemini-3.5-flash-lite",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://aistudio.google.com/docs/pricing",
+      "scope": "Standard paid token charges. Cache storage and search allowances are outside the token estimate.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.03",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://api-docs.deepseek.com/quick_start/pricing/",
+      "scope": "Peak-rate comparison. The actual off-peak schedule and holidays may lower the price.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.30",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.006",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "alibaba",
+      "model": "qwen-flash",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://docs.modelstudio.console.alibabacloud.com/en/model-studio/qwen-flash",
+      "scope": "International standard text, implicit cache only.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.05",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.4",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.01",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 256001,
+          "rates": {
+            "input": {
+              "amount": "0.25",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.05",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "mistral",
+      "model": "mistral-large-4-0",
+      "aliases": [
+        "mistral-large"
+      ],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://docs.mistral.ai/models/mistral-large-4-0",
+      "scope": "Standard global inference, USD.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.70",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "2.10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.07",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "xai",
+      "model": "grok-4.7",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1796331600000,
+      "verifiedAt": 1796331600000,
+      "source": "https://docs.x.ai/developers/release-notes",
+      "scope": "Standard API text.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 200000,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

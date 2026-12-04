@@ -1,0 +1,10 @@
+{
+  "key": {"source": "fixture", "sessionID": "session-1", "recordID": "record-1"},
+  "timestampMilliseconds": 1796338800123,
+  "provider": "example",
+  "model": "model-a",
+  "project": "Тест",
+  "funding": "unknown",
+  "quality": "partial",
+  "tokens": {"uncachedInput": 120, "cacheRead": 0, "cacheWrite": null, "output": 45, "reasoning": 12}
+}
