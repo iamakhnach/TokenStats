@@ -168,7 +168,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         label(tr("События сегодня: ", "Events today: ") + number(model.today.events), menu: menu)
         label(tr("Известный эквивалент API сегодня: ", "Known API equivalent today: ") + money(compactAPICost()), menu: menu)
         for plan in compactFinance?.activeSubscriptions ?? [] {
-            let ratio = plan.coverageRatio.map { $0.value.formatted(.percent.precision(.fractionLength(0...1))) } ?? "—"
+            let ratio = percentage(plan.coverageRatio?.value)
             label(plan.service + " · " + tr("эквивалент за период ", "period equivalent ")
                   + money(plan.equivalent.knownSubtotal) + " · " + tr("окупаемость ", "break-even ") + ratio, menu: menu)
             if let difference = plan.difference {

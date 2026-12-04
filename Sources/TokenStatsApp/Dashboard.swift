@@ -906,10 +906,3 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         return view
     }
 }
-
-func number(_ value: Int64?) -> String { value?.formatted() ?? "—" }
-
-func money(_ value: Money?) -> String {
-    guard let value else { return "—" }
-    return value.amount.value.formatted(.number.precision(.fractionLength(2...5))) + " " + value.currency
-}

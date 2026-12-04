@@ -88,7 +88,7 @@ final class FinanceEditors {
         let count = field(String(existing?.periodCount ?? 1))
         let codes = field(existing?.sources.joined(separator: ", ") ?? "codex")
         let current = existing?.prices.max { $0.effectiveAt < $1.effectiveAt }
-        let cost = field(current.map { NSDecimalNumber(decimal: $0.price.amount.value).stringValue } ?? "")
+        let cost = field(current.map { decimalInput($0.price.amount.value) } ?? "")
         let denomination = field(current?.price.currency ?? currency)
         let date = picker(existing.map { Date(timeIntervalSince1970: Double($0.start) / 1000) } ?? Date())
         date.isEnabled = existing == nil
@@ -232,7 +232,7 @@ final class FinanceEditors {
                 .cacheWrite: labels[3], .cacheWrite5m: labels[4], .cacheWrite1h: labels[5],
                 .webSearch: labels[6], .webFetch: labels[7]]
             func precise(_ amount: Money) -> String {
-                amount.amount.value.formatted(.number.precision(.fractionLength(2...12))) + " " + amount.currency
+                money(amount, precise: true)
             }
             var lines = estimate.lines.map { (names[$0.unit] ?? $0.unit.rawValue) + " · " + precise($0.charge) }
             if !estimate.missing.isEmpty {
@@ -267,7 +267,7 @@ final class FinanceEditors {
         ]
         let controls = units.map { key, title -> (BillingUnit, String, NSTextField) in
             let value = existing?.tiers.first?.rates[key.rawValue].map {
-                NSDecimalNumber(decimal: $0.amount.value * 1_000_000 / Decimal($0.units)).stringValue
+                decimalInput($0.amount.value * 1_000_000 / Decimal($0.units))
             } ?? ""
             return (key, title, field(value))
         }
