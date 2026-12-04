@@ -3,6 +3,7 @@ import Foundation
 public struct CostSummary: Codable, Sendable {
     public private(set) var events = 0
     public private(set) var missing = 0
+    public private(set) var partiallyEstimated: Int?
     public private(set) var partialEvidence = 0
     public private(set) var knownSubtotal: Money?
     public private(set) var knownCacheSavings: Money?
@@ -10,7 +11,10 @@ public struct CostSummary: Codable, Sendable {
     fileprivate mutating func add(_ contribution: Contribution, in currency: String) {
         events += 1
         if contribution.partial { partialEvidence += 1 }
-        if contribution.missing { missing += 1 }
+        if contribution.missing {
+            missing += 1
+            if contribution.subtotal != nil { partiallyEstimated = (partiallyEstimated ?? 0) + 1 }
+        }
         if let subtotal = contribution.subtotal {
             knownSubtotal = Money((knownSubtotal?.amount.value ?? 0) + subtotal, currency: currency)
         }
@@ -82,6 +86,7 @@ public struct FinanceReport: Codable, Sendable {
         return amounts.isEmpty ? nil : Money(amounts.reduce(0, +), currency: currency)
     }
     public var apiEstimateMissingEvents: Int { bySource.values.reduce(0) { $0 + $1.missing } }
+    public var apiEstimatePartialEvents: Int { bySource.values.reduce(0) { $0 + ($1.partiallyEstimated ?? 0) } }
     public let activeSubscriptionKnownSubtotal: Money?
     public let activeSubscriptionsMissingRates: Int
     public let activeSubscriptions: [SubscriptionSummary]

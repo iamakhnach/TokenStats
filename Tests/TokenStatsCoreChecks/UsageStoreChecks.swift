@@ -12,9 +12,10 @@ struct UsageStoreChecks {
         try checks.testModelsFeedPreservesVersionsAndSpecialRates()
         try checks.testBundledTariffsUseEventDate()
         try checks.testRetentionPreventsRestoringExpiredEventsOnReplay()
+        try checks.testCodexContextEstimateRetainsBaseCost()
         try checks.testSubscriptionPaymentsInRange()
         try checks.testStructuredHistoryFilter()
-        print("9 storage and catalog checks passed")
+        print("10 storage and catalog checks passed")
     }
 
     func testFixtureRoundTripsAcrossStoreReopen() throws {
@@ -176,6 +177,29 @@ struct UsageStoreChecks {
             try store.apply([fixture], source: source, streamID: "test", expected: first, next: second)
             try equal(store.event(for: fixture.key), nil)
             try equal(store.checkpoint(source: source, streamID: "test"), second)
+        }
+    }
+
+    func testCodexContextEstimateRetainsBaseCost() throws {
+        let calculator = PriceCalculator(catalog: try PriceCatalog.bundled())
+        let event = UsageEvent(
+            key: UsageKey(source: "codex", sessionID: "test", recordID: "context"),
+            timestampMilliseconds: 1_791_000_000_000, provider: "openai", model: "gpt-6.1-sol",
+            quality: .exact, tokens: TokenCounts(uncachedInput: 200_000, cacheRead: 200_000, cacheWrite: 0,
+                                               output: 100_000, reasoning: 50_000)
+        )
+        let estimate = calculator.estimate(event)
+        try equal(estimate.missing, ["context"])
+        try equal(estimate.total, nil)
+        try equal(estimate.knownSubtotal, Money(Decimal(string: "1.42")!, currency: "USD"))
+        try withDatabase { url in
+            let store = try UsageStore(url: url)
+            try store.apply([event], source: "codex", streamID: "test", expected: nil,
+                            next: ImportCheckpoint(generation: "test", position: 1))
+            let report = try FinanceReport.calculate(store: store, calculator: calculator, profile: .empty,
+                                                     from: 0, until: event.timestampMilliseconds + 1)
+            try equal(report.apiEstimatePartialEvents, 1)
+            try equal(report.apiEstimateKnownSubtotal, estimate.knownSubtotal)
         }
     }
 

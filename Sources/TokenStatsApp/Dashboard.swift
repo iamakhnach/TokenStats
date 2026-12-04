@@ -500,7 +500,8 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
         let missing = Int64(sum?.apiEstimateMissingEvents ?? 0)
         let payments = sum?.subscriptionPayments
         let apiNote = events.map {
-            localized("Полная оценка: ", "Fully estimated: ") + number(max(0, $0 - missing)) + " / " + number($0)
+            let covered = max(0, $0 - missing + Int64(sum?.apiEstimatePartialEvents ?? 0))
+            return localized("С оценкой: ", "With estimate: ") + number(covered) + " / " + number($0)
         } ?? ""
         let subscriptionNote: String
         if data?.profile.subscriptions.isEmpty == true {
@@ -589,6 +590,15 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             hint.stringValue = localized("Оценка API показывает рассчитанную часть. Подтверждённые списания API: ",
                                          "The API estimate includes calculable costs. Confirmed API charges: ")
                 + money(sum?.confirmedAPIKnownSubtotal)
+            if (sum?.apiEstimatePartialEvents ?? 0) > 0 {
+                hint.stringValue = localized(
+                    "Частичная оценка Codex может включать только базовую ставку.",
+                    "Partial Codex estimates may use the base rate only."
+                )
+                if let confirmed = sum?.confirmedAPIKnownSubtotal {
+                    hint.stringValue += " · " + localized("Списания API", "API charges") + " " + money(confirmed)
+                }
+            }
             if let billing = sum?.importedBillingBySource["cursor"], let amount = billing.knownSubtotal {
                 hint.stringValue += " · " + localized("Биллинг Cursor", "Cursor billing") + " " + money(amount)
             }
@@ -786,7 +796,14 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
             }
             lines += estimate.lines.map { $0.unit.rawValue + " · " + number($0.quantity) + " · " + money($0.charge) }
             if !estimate.missing.isEmpty {
-                lines.append(localized("Нет полной оценки", "Missing full estimate") + " · " + estimate.missing.joined(separator: ", "))
+                let reasons = estimate.missing.map { reason in
+                    switch reason {
+                    case "context": return localized("Неизвестен размер контекста запросов", "Request context size unavailable")
+                    case "tariff": return localized("Нет тарифа для модели на дату события", "No tariff for this model on the event date")
+                    default: return reason
+                    }
+                }
+                lines.append(localized("Нет полной оценки", "Missing full estimate") + " · " + reasons.joined(separator: ", "))
             }
             showDetails(localized("Расчёт события", "Event cost"), lines: lines)
         case 2:
@@ -828,7 +845,8 @@ final class Dashboard: NSWindowController, NSWindowDelegate, NSTableViewDataSour
                 localized("События", "Events") + " · " + number(Int64(summary.events)),
                 localized("Известный эквивалент API", "Known API equivalent") + " · " + money(summary.knownSubtotal),
                 localized("Экономия на кэше", "Cache savings") + " · " + money(summary.knownCacheSavings),
-                localized("События с неполной оценкой", "Events with missing prices") + " · " + number(Int64(summary.missing)),
+                localized("Частичная оценка", "Partial estimate") + " · " + number(Int64(summary.partiallyEstimated ?? 0)),
+                localized("Без оценки", "Without estimate") + " · " + number(Int64(summary.missing - (summary.partiallyEstimated ?? 0))),
                 localized("С неполными или расчётными данными", "Partial or estimated evidence") + " · " + number(Int64(summary.partialEvidence))
             ])
         }

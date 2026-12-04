@@ -45,14 +45,19 @@ public struct PriceCalculator {
               var tier = price.tiers.first
         else { return unavailable("tariff") }
         let tokens = event.tokens
-        if price.tiers.count > 1 {
-            guard event.key.source != "codex",
-                  let input = tokens.uncachedInput, let read = tokens.cacheRead,
-                  let write = tokens.cacheWrite, let context = checkedSum([input, read, write])
-            else { return unavailable("context", price: price) }
-            tier = price.tiers.last(where: { $0.minimumInput <= context }) ?? tier
-        }
         var missing: [String] = []
+        if price.tiers.count > 1 {
+            if event.key.source == "codex" {
+                // A cumulative-log delta can span multiple requests. Use the base
+                // tier for a partial comparison without inferring the prompt size.
+                missing.append("context")
+            } else {
+                guard let input = tokens.uncachedInput, let read = tokens.cacheRead,
+                      let write = tokens.cacheWrite, let context = checkedSum([input, read, write])
+                else { return unavailable("context", price: price) }
+                tier = price.tiers.last(where: { $0.minimumInput <= context }) ?? tier
+            }
+        }
         var lines: [CostLine] = []
 
         func bill(_ unit: BillingUnit, _ count: Int64?, required: Bool = false) {

@@ -3380,6 +3380,98 @@
       "model": "gpt-5.6-luna",
       "aliases": [],
       "currency": "USD",
+      "effectiveAt": 1783555200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-5-6/",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "1",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "6",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "9.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1785369600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/20-price-reduction-for-gpt-5-6-sol-api-codex-credits-and-chatgpt-work/1391726",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "0.40",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "1.800",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.04",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "aliases": [],
+      "currency": "USD",
       "effectiveAt": 1796331600000,
       "verifiedAt": 1796331600000,
       "source": "https://developers.openai.com/api/docs/pricing",
@@ -3398,6 +3490,98 @@
             },
             "cacheRead": {
               "amount": "0.02",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1783555200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-5-6/",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "5",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "45.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1.00",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1787270400000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/20-price-reduction-for-gpt-5-6-sol-api-codex-credits-and-chatgpt-work/1391726",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "30.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.80",
               "units": 1000000
             }
           }
@@ -3438,6 +3622,98 @@
       "model": "gpt-5.6-terra",
       "aliases": [],
       "currency": "USD",
+      "effectiveAt": 1783555200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/gpt-5-6/",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2.50",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.25",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "5.00",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "22.5",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.50",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-terra",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1785369600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://community.openai.com/t/20-price-reduction-for-gpt-5-6-sol-api-codex-credits-and-chatgpt-work/1391726",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "18.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-5.6-terra",
+      "aliases": [],
+      "currency": "USD",
       "effectiveAt": 1796331600000,
       "verifiedAt": 1796331600000,
       "source": "https://developers.openai.com/api/docs/pricing",
@@ -3452,6 +3728,190 @@
             },
             "output": {
               "amount": "12",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-astra",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1788307200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "1",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "75.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "2",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1790035200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/changelog",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "0.10",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.50",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.01",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "0.20",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "0.750",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.02",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1790035200000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/changelog",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.1-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1790640000000,
+      "verifiedAt": 1796342400000,
+      "source": "https://developers.openai.com/api/docs/changelog",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15.0",
               "units": 1000000
             },
             "cacheRead": {
@@ -3525,6 +3985,52 @@
       "model": "gpt-6.2-astra",
       "aliases": [],
       "currency": "USD",
+      "effectiveAt": 1794873600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "8",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "40",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "16",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "60.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.80",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-astra",
+      "aliases": [],
+      "currency": "USD",
       "effectiveAt": 1796331600000,
       "verifiedAt": 1796331600000,
       "source": "https://developers.openai.com/api/docs/pricing",
@@ -3543,6 +4049,52 @@
             },
             "cacheRead": {
               "amount": "0.40",
+              "units": 1000000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6.2-sol",
+      "aliases": [],
+      "currency": "USD",
+      "effectiveAt": 1794873600000,
+      "verifiedAt": 1796342400000,
+      "source": "https://openai.com/index/introducing-gpt-6-2-astra-sol/",
+      "scope": "Standard direct API text pricing in USD, including long-context token rates. Explicit cache writes and other service tiers require separate pricing.",
+      "tiers": [
+        {
+          "minimumInput": 0,
+          "rates": {
+            "input": {
+              "amount": "2",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "10",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.10",
+              "units": 1000000
+            }
+          }
+        },
+        {
+          "minimumInput": 272001,
+          "rates": {
+            "input": {
+              "amount": "4",
+              "units": 1000000
+            },
+            "output": {
+              "amount": "15.0",
+              "units": 1000000
+            },
+            "cacheRead": {
+              "amount": "0.20",
               "units": 1000000
             }
           }
