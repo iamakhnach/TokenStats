@@ -105,6 +105,7 @@ struct UsageStoreChecks {
                 ALTER TABLE usage_event DROP COLUMN reported_input;
                 ALTER TABLE usage_event DROP COLUMN billing_amount;
                 ALTER TABLE usage_event DROP COLUMN billing_currency;
+                ALTER TABLE usage_event DROP COLUMN request_input;
                 PRAGMA user_version=3;
                 """]
             try sqlite.run()
@@ -192,6 +193,14 @@ struct UsageStoreChecks {
         try equal(estimate.missing, ["context"])
         try equal(estimate.total, nil)
         try equal(estimate.knownSubtotal, Money(Decimal(string: "1.42")!, currency: "USD"))
+        let matched = UsageEvent(
+            key: event.key, timestampMilliseconds: event.timestampMilliseconds,
+            provider: "openai", model: "gpt-6.1-sol", quality: .partial,
+            tokens: TokenCounts(uncachedInput: 200_000, cacheRead: 200_000, cacheWrite: 0,
+                                output: 100_000, reasoning: 50_000, requestInput: 400_000)
+        )
+        try equal(calculator.estimate(matched).total, Money(Decimal(string: "2.34")!, currency: "USD"))
+
         try withDatabase { url in
             let store = try UsageStore(url: url)
             try store.apply([event], source: "codex", streamID: "test", expected: nil,
@@ -200,6 +209,10 @@ struct UsageStoreChecks {
                                                      from: 0, until: event.timestampMilliseconds + 1)
             try equal(report.apiEstimatePartialEvents, 1)
             try equal(report.apiEstimateKnownSubtotal, estimate.knownSubtotal)
+            try store.apply([matched], source: "codex", streamID: "test",
+                            expected: ImportCheckpoint(generation: "test", position: 1),
+                            next: ImportCheckpoint(generation: "test", position: 2))
+            try equal(UsageStore(url: url).event(for: event.key), matched)
         }
     }
 

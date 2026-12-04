@@ -47,7 +47,9 @@ public struct PriceCalculator {
         let tokens = event.tokens
         var missing: [String] = []
         if price.tiers.count > 1 {
-            if event.key.source == "codex" {
+            if let context = tokens.requestInput, event.key.source == "codex" {
+                tier = price.tiers.last(where: { $0.minimumInput <= context }) ?? tier
+            } else if event.key.source == "codex" {
                 // A cumulative-log delta can span multiple requests. Use the base
                 // tier for a partial comparison without inferring the prompt size.
                 missing.append("context")

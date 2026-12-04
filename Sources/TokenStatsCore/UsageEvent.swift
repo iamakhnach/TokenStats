@@ -21,6 +21,8 @@ public struct TokenCounts: Codable, Equatable, Sendable {
     public let webFetch: Int64?
     /// Source-reported input when it is unknown whether cache is included.
     public let reportedInput: Int64?
+    /// Prompt input of a single response, verified against the cumulative delta.
+    public let requestInput: Int64?
 
     public init(
         uncachedInput: Int64? = nil,
@@ -32,7 +34,8 @@ public struct TokenCounts: Codable, Equatable, Sendable {
         cacheWrite1h: Int64? = nil,
         webSearch: Int64? = nil,
         webFetch: Int64? = nil,
-        reportedInput: Int64? = nil
+        reportedInput: Int64? = nil,
+        requestInput: Int64? = nil
     ) {
         self.uncachedInput = uncachedInput
         self.cacheRead = cacheRead
@@ -44,6 +47,7 @@ public struct TokenCounts: Codable, Equatable, Sendable {
         self.webSearch = webSearch
         self.webFetch = webFetch
         self.reportedInput = reportedInput
+        self.requestInput = requestInput
     }
 }
 

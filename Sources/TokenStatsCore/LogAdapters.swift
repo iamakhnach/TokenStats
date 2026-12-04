@@ -31,7 +31,7 @@ struct Counters: Codable, Equatable {
 
     var values: [Int64?] { [input, read, write, output, reasoning] }
 
-    func difference(from previous: Counters?) -> TokenCounts? {
+    func difference(from previous: Counters?, last: Counters?) -> TokenCounts? {
         let prior = previous?.values ?? [0, 0, 0, 0, 0]
         let changes = zip(values, prior).map { current, old -> Int64? in
             guard let current, let old else { return nil }
@@ -42,9 +42,13 @@ struct Counters: Codable, Equatable {
         let input = changes[0].flatMap { input in
             changes[1].flatMap { read in read <= input ? input - read : nil }
         }
+        // The last response describes the entire delta only when the counters agree.
+        let requestInput = last?.values == changes && input != nil && changes[3] != nil
+            ? last?.input : nil
         return TokenCounts(
             uncachedInput: input, cacheRead: changes[1], cacheWrite: changes[2],
-            output: changes[3], reasoning: includedReasoning(changes[4], output: changes[3])
+            output: changes[3], reasoning: includedReasoning(changes[4], output: changes[3]),
+            requestInput: requestInput
         )
     }
 }
@@ -133,8 +137,8 @@ final class LogAdapter {
             state.model = payload.field("model") ?? state.model
             state.project = payload.field("cwd") ?? state.project
         case "event_msg":
-            guard payload.field("type") == "token_count",
-                  let data = payload.object("info")?.object("total_token_usage"),
+            guard payload.field("type") == "token_count", let info = payload.object("info"),
+                  let data = info.object("total_token_usage"),
                   let session = state.session, let time = milliseconds(row) else { return nil }
             let current = Counters(data)
             guard current.values.contains(where: { $0 != nil }) else { return nil }
@@ -148,7 +152,7 @@ final class LogAdapter {
                 return nil
             }
             state.total = current
-            guard let tokens = current.difference(from: previous) else { return nil }
+            guard let tokens = current.difference(from: previous, last: info.object("last_token_usage").map(Counters.init)) else { return nil }
             let identity = current.values.map { $0.map(String.init) ?? "-" }.joined(separator: ",")
             return UsageEvent(
                 key: UsageKey(source: source.rawValue, sessionID: session, recordID: "\(time):\(identity)"),

@@ -131,7 +131,12 @@ public final class JSONLogImporter {
 
     private func importFile(_ url: URL, report: inout ImportReport) throws {
         let source = adapter.source.rawValue
-        let generationVersion = adapter.source == .claude ? "|claude-v2" : ""
+        let generationVersion: String
+        switch adapter.source {
+        case .claude: generationVersion = "|claude-v2"
+        case .codex: generationVersion = "|codex-v2"
+        default: generationVersion = ""
+        }
         let stream = digest(Data(url.path.utf8))
         let compressed = url.pathExtension == "zst"
         let attrs = try FileManager.default.attributesOfItem(atPath: url.path)

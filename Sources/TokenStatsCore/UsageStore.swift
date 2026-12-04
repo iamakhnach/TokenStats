@@ -60,7 +60,7 @@ public final class UsageStore {
                 }
                 try migratePricingFields()
                 try migrateBillingFields()
-            case 3, 4:
+            case 3, 4, 5:
                 guard applicationID == Int64(tokenStatsID) else {
                     throw UsageStoreError.unsupportedSchema(version)
                 }
@@ -68,6 +68,7 @@ public final class UsageStore {
             default:
                 throw UsageStoreError.unsupportedSchema(version)
             }
+            if version < 5 { try migrateRequestInput() }
             if applicationID == 0 { try execute("PRAGMA application_id = \(tokenStatsID)") }
         }
         try execute("PRAGMA journal_mode = WAL")
@@ -250,9 +251,9 @@ public final class UsageStore {
         }
         try verify("PRAGMA application_id", equals: String(0x544B5354))
         let version = try self.schemaVersion(of: source)
-        guard (3...4).contains(version) else { throw UsageStoreError.unsupportedSchema(version) }
+        guard (3...5).contains(version) else { throw UsageStoreError.unsupportedSchema(version) }
         try verify("PRAGMA quick_check", equals: "ok")
-        if version == 3 {
+        if version < 5 {
             let staged = recovery.deletingLastPathComponent().appendingPathComponent(".restore-" + UUID().uuidString + ".sqlite")
             let migrated = staged.appendingPathExtension("backup")
             defer {
@@ -291,7 +292,7 @@ public final class UsageStore {
     private static let eventColumns = """
         source, session_id, record_id, timestamp_ms, provider, model, project, funding, quality,
         uncached_input, cache_read, cache_write, output, reasoning, cache_write_5m, cache_write_1h,
-        web_search, web_fetch, reported_input, billing_amount, billing_currency
+        web_search, web_fetch, reported_input, billing_amount, billing_currency, request_input
         """
 
     private func decodeEvent(_ query: Statement) throws -> UsageEvent {
@@ -315,7 +316,8 @@ public final class UsageStore {
                 cacheWrite: query.optionalInteger(11), output: query.optionalInteger(12),
                 reasoning: query.optionalInteger(13), cacheWrite5m: query.optionalInteger(14),
                 cacheWrite1h: query.optionalInteger(15), webSearch: query.optionalInteger(16),
-                webFetch: query.optionalInteger(17), reportedInput: query.optionalInteger(18)
+                webFetch: query.optionalInteger(17), reportedInput: query.optionalInteger(18),
+                requestInput: query.optionalInteger(21)
             ),
             billingAmount: billing
         )
@@ -333,6 +335,11 @@ public final class UsageStore {
         try execute("ALTER TABLE usage_event ADD COLUMN billing_amount TEXT")
         try execute("ALTER TABLE usage_event ADD COLUMN billing_currency TEXT")
         try execute("PRAGMA user_version = 4")
+    }
+
+    private func migrateRequestInput() throws {
+        try execute("ALTER TABLE usage_event ADD COLUMN request_input INTEGER CHECK (request_input >= 0)")
+        try execute("PRAGMA user_version = 5")
     }
 
     private func write(_ event: UsageEvent, to query: Statement) throws {
@@ -364,6 +371,7 @@ public final class UsageStore {
             try query.bind(nil as String?, at: 20)
             try query.bind(nil as String?, at: 21)
         }
+        try query.bind(event.tokens.requestInput, at: 22)
         _ = try query.next()
     }
 
@@ -420,7 +428,7 @@ public final class UsageStore {
         """
 
     private static let upsertEvent = """
-        INSERT INTO usage_event (\(eventColumns)) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO usage_event (\(eventColumns)) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (source, session_id, record_id) DO UPDATE SET
             timestamp_ms = excluded.timestamp_ms, provider = excluded.provider,
             model = excluded.model, project = excluded.project,
@@ -430,7 +438,7 @@ public final class UsageStore {
             cache_write_5m = excluded.cache_write_5m, cache_write_1h = excluded.cache_write_1h,
             web_search = excluded.web_search, web_fetch = excluded.web_fetch,
             reported_input = excluded.reported_input, billing_amount = excluded.billing_amount,
-            billing_currency = excluded.billing_currency
+            billing_currency = excluded.billing_currency, request_input = excluded.request_input
         """
 }
 

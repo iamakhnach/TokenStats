@@ -34,10 +34,11 @@ with tempfile.TemporaryDirectory() as temporary:
         })
 
     def tokens(input_count, second):
-        return row("event_msg", {"type": "token_count", "info": {"total_token_usage": {
-            "input_tokens": input_count, "cached_input_tokens": 2,
-            "output_tokens": 5, "reasoning_output_tokens": 3
-        }}}, second)
+        usage = {"input_tokens": input_count, "cached_input_tokens": 2,
+                 "output_tokens": 5, "reasoning_output_tokens": 3}
+        return row("event_msg", {"type": "token_count", "info": {
+            "total_token_usage": usage, "last_token_usage": usage
+        }}, second)
 
     rollout.write_text("\n".join([
         row("session_meta", {"id": "session-c", "cwd": "/fixture", "model_provider": "openai"}),
@@ -85,6 +86,9 @@ with tempfile.TemporaryDirectory() as temporary:
     advanced = scan()
     assert advanced["codex"]["events"] == 1 and advanced["codex"]["malformed"] == 1
     assert counts("SELECT SUM(uncached_input) FROM usage_event WHERE source='codex'") == [(12,)]
+    assert counts("SELECT request_input FROM usage_event WHERE source='codex' ORDER BY timestamp_ms") == [
+        (10,), (None,)
+    ]
     archive = codex / "archive"
     archive.mkdir()
     rollout = rollout.rename(archive / rollout.name)
