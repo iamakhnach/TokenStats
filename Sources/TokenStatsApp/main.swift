@@ -5,7 +5,7 @@ import UserNotifications
 import Darwin
 import TokenStatsCore
 
-final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
+final class TokenStatsDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let model: AppModel
     private let smoke: Bool
     private let liveSmoke: Bool
@@ -16,6 +16,8 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     private let compact = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let compactPopover = NSPopover()
     private let compactPanel = CompactPanel()
+    private var compactLocalMonitor: Any?
+    private var compactGlobalMonitor: Any?
     private lazy var updates = UpdateController(defaults: model.defaults) { [weak self] in self?.tr($0, $1) ?? $1 }
     private lazy var localAlerts = LocalAlerts(model: model) { [weak self] in self?.tr($0, $1) ?? $1 }
     private var dashboard: Dashboard?
@@ -41,7 +43,8 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         applyTheme()
         model.onChange = { [weak self] in self?.changed() }
         makeMainMenu()
-        compactPopover.behavior = .transient
+        compactPopover.behavior = .applicationDefined
+        compactPopover.delegate = self
         compactPopover.animates = !smoke
         compact.button?.target = self
         compact.button?.action = #selector(toggleCompactPanel)
@@ -74,8 +77,22 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
                         try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: output))
                     }
                 }
-                self.toggleCompactPanel()
-                self.finishSmoke(shown && !self.compactPopover.isShown)
+                guard shown else { self.finishSmoke(false); return }
+                let outside = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 140, height: 100),
+                                       styleMask: [.titled], backing: .buffered, defer: false)
+                outside.center()
+                outside.orderFront(nil)
+                guard let click = NSEvent.mouseEvent(with: .leftMouseDown, location: NSPoint(x: 15, y: 15),
+                                                     modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                     windowNumber: outside.windowNumber, context: nil,
+                                                     eventNumber: 1, clickCount: 1, pressure: 1)
+                else { self.finishSmoke(false); return }
+                NSApp.postEvent(click, atStart: false)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    outside.orderOut(nil)
+                    self.finishSmoke(!self.compactPopover.isShown && self.compactLocalMonitor == nil
+                                     && self.compactGlobalMonitor == nil)
+                }
             }
         } else if smoke || CommandLine.arguments.contains("--show") { openDashboard() }
     }
@@ -86,6 +103,7 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        stopCompactEventMonitoring()
         model.stop()
         localAlerts.stop()
         updates.stop()
@@ -237,7 +255,42 @@ final class TokenStatsDelegate: NSObject, NSApplicationDelegate {
         } else if let button = compact.button {
             populateCompactPanel()
             compactPopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            if compactPopover.isShown { startCompactEventMonitoring() }
         }
+    }
+
+    private func startCompactEventMonitoring() {
+        stopCompactEventMonitoring()
+        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        compactGlobalMonitor = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak self] _ in
+            self?.compactPopover.performClose(nil)
+        }
+        compactLocalMonitor = NSEvent.addLocalMonitorForEvents(matching: [clicks, .keyDown]) { [weak self] event in
+            guard let self, self.compactPopover.isShown else { return event }
+            if event.type == .keyDown {
+                guard event.keyCode == 53 else { return event }
+                self.compactPopover.performClose(nil)
+                return nil
+            }
+            if let panelWindow = self.compactPanel.view.window, event.window === panelWindow { return event }
+            if let anchor = self.compact.button, let anchorWindow = anchor.window,
+               event.window === anchorWindow, anchor.bounds.contains(anchor.convert(event.locationInWindow, from: nil)) {
+                return event
+            }
+            self.compactPopover.performClose(nil)
+            return event
+        }
+    }
+
+    private func stopCompactEventMonitoring() {
+        if let compactLocalMonitor { NSEvent.removeMonitor(compactLocalMonitor) }
+        if let compactGlobalMonitor { NSEvent.removeMonitor(compactGlobalMonitor) }
+        compactLocalMonitor = nil
+        compactGlobalMonitor = nil
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        stopCompactEventMonitoring()
     }
 
     @objc private func openFromCompactPanel() {
